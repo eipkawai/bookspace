@@ -30,3 +30,10 @@ Proyek tugas akhir/praktikum DDP-1.
    python app.py
    ```
 6. Buka `http://127.0.0.1:5000` di browser.
+
+
+## Anggota Tim
+
+- Anggota 1: (Eiko Luna Kawai)
+- Anggota 2: (Raisya Sekarwangi Trizahra)
+- Anggota 3: (Rifdah Karimah)
