@@ -1,0 +1,22 @@
+# Virtual environment
+venv/
+.venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Database lokal (berisi data pengguna)
+*.db
+*.sqlite
+*.sqlite3
+instance/
+
+# File rahasia dan konfigurasi sensitif
+.env
+*.env
+
+# Pengaturan editor dan sistem operasi
+.vscode/
+.DS_Store
+Thumbs.db
