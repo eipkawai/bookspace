@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Daftar - Bookspace{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <h2 class="mb-3">Daftar Akun</h2>
+        <form method="post">
+            <div class="mb-3">
+                <label class="form-label" for="full_name">Nama lengkap</label>
+                <input class="form-control" type="text" id="full_name" name="full_name"
+                       value="{{ form.get('full_name', '') }}" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="username">Username</label>
+                <input class="form-control" type="text" id="username" name="username"
+                       value="{{ form.get('username', '') }}" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="email">Email</label>
+                <input class="form-control" type="email" id="email" name="email"
+                       value="{{ form.get('email', '') }}" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="password">Password</label>
+                <input class="form-control" type="password" id="password" name="password" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="confirm_password">Konfirmasi password</label>
+                <input class="form-control" type="password" id="confirm_password" name="confirm_password" required>
+            </div>
+            <button class="btn btn-primary" type="submit">Daftar</button>
+            <a class="btn btn-link" href="{{ url_for('auth.login') }}">Sudah punya akun?</a>
+        </form>
+    </div>
+</div>
+{% endblock %}
