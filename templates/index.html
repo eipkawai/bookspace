@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="text-center py-5">
+    <h1 class="display-5 fw-bold">Bookspace</h1>
+    <p class="lead">Pinjam buku dari sesama pengguna, atau sewakan bukumu sendiri.</p>
+    {% if not session.get('user_id') %}
+        <a class="btn btn-primary" href="{{ url_for('auth.register') }}">Mulai Sekarang</a>
+    {% endif %}
+</div>
+{% endblock %}
