@@ -12,6 +12,7 @@
             <a class="navbar-brand" href="{{ url_for('home') }}">Bookspace</a>
             <div class="d-flex align-items-center gap-2">
                 {% if session.get('user_id') %}
+                    <a class="btn btn-outline-light btn-sm" href="{{ url_for('owner.my_books') }}">Buku Saya</a>
                     <span class="text-light">Halo, {{ session['username'] }}</span>
                     <a class="btn btn-outline-light btn-sm" href="{{ url_for('auth.logout') }}">Logout</a>
                 {% else %}

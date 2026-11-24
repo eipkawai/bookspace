@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Buku Saya - Bookspace{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Buku Saya</h2>
+    <a class="btn btn-primary" href="{{ url_for('owner.add_book') }}">+ Tambah Buku</a>
+</div>
+
+{% if books %}
+<div class="table-responsive">
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Judul</th>
+                <th>Penulis</th>
+                <th>Kategori</th>
+                <th>Kondisi</th>
+                <th>Harga / minggu</th>
+                <th>Status</th>
+                <th>Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for book in books %}
+            <tr>
+                <td>{{ book['title'] }}</td>
+                <td>{{ book['author'] }}</td>
+                <td>{{ book['category'] }}</td>
+                <td>{{ book['condition'] }}</td>
+                <td>Rp {{ '{:,}'.format(book['price_per_week']).replace(',', '.') }}</td>
+                <td>
+                    {% if book['status'] == 'available' %}
+                        <span class="badge bg-success">Tersedia</span>
+                    {% else %}
+                        <span class="badge bg-secondary">Dipinjam</span>
+                    {% endif %}
+                </td>
+                <td class="d-flex gap-1">
+                    <a class="btn btn-sm btn-outline-primary"
+                       href="{{ url_for('owner.edit_book', book_id=book['id']) }}">Edit</a>
+                    <form method="post"
+                          action="{{ url_for('owner.delete_book', book_id=book['id']) }}"
+                          onsubmit="return confirm('Yakin ingin menghapus buku ini?');">
+                        <button class="btn btn-sm btn-outline-danger" type="submit">Hapus</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<p class="text-muted">Kamu belum menambahkan buku. Klik "Tambah Buku" untuk memulai.</p>
+{% endif %}
+{% endblock %}

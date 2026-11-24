@@ -1,0 +1,160 @@
+from flask import (Blueprint, flash, redirect, render_template, request,
+                   session, url_for)
+
+from database.db import get_db_connection
+from helpers import login_required
+
+owner_bp = Blueprint("owner", __name__, url_prefix="/owner")
+
+CATEGORIES = ["Fiksi", "Non-Fiksi", "Pelajaran", "Komik", "Sains", "Lainnya"]
+CONDITIONS = ["Baru", "Baik", "Cukup"]
+
+# Harga sewa per minggu ditentukan sistem. Pemilik hanya memilih dari daftar ini.
+PRICE_OPTIONS = [0, 2000, 5000]
+
+
+def render_book_form(book, mode):
+    """Menampilkan form buku (dipakai untuk mode 'add' dan 'edit')."""
+    return render_template("owner/book_form.html", book=book,
+                           categories=CATEGORIES, conditions=CONDITIONS,
+                           price_options=PRICE_OPTIONS, mode=mode)
+
+
+def read_book_form(form):
+    """Membaca dan memvalidasi isian form buku. Mengembalikan (data, errors)."""
+    data = {
+        "title": form["title"].strip(),
+        "author": form["author"].strip(),
+        "category": form["category"],
+        "condition": form["condition"],
+        "description": form["description"].strip(),
+        "price_per_week": form["price_per_week"].strip(),
+    }
+
+    errors = []
+    if data["title"] == "" or data["author"] == "":
+        errors.append("Judul dan penulis wajib diisi.")
+    if data["category"] not in CATEGORIES:
+        errors.append("Kategori tidak valid.")
+    if data["condition"] not in CONDITIONS:
+        errors.append("Kondisi buku tidak valid.")
+
+    # Harga harus angka DAN salah satu dari pilihan yang ditentukan sistem
+    try:
+        price = int(data["price_per_week"])
+    except ValueError:
+        errors.append("Harga sewa tidak valid.")
+    else:
+        if price in PRICE_OPTIONS:
+            data["price_per_week"] = price
+        else:
+            errors.append("Harga sewa harus salah satu dari pilihan yang tersedia.")
+
+    return data, errors
+
+
+def get_own_book(conn, book_id):
+    """Mengambil buku hanya jika milik pengguna yang sedang login."""
+    return conn.execute(
+        "SELECT * FROM books WHERE id = ? AND owner_id = ?",
+        (book_id, session["user_id"]),
+    ).fetchone()
+
+
+@owner_bp.route("/books")
+@login_required
+def my_books():
+    conn = get_db_connection()
+    books = conn.execute(
+        "SELECT * FROM books WHERE owner_id = ? ORDER BY created_at DESC",
+        (session["user_id"],),
+    ).fetchall()
+    conn.close()
+    return render_template("owner/my_books.html", books=books)
+
+
+@owner_bp.route("/books/add", methods=["GET", "POST"])
+@login_required
+def add_book():
+    if request.method == "POST":
+        data, errors = read_book_form(request.form)
+        if errors:
+            for error in errors:
+                flash(error, "danger")
+            return render_book_form(data, "add")
+
+        conn = get_db_connection()
+        conn.execute(
+            "INSERT INTO books (owner_id, title, author, category, description, "
+            "condition, price_per_week) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (session["user_id"], data["title"], data["author"], data["category"],
+             data["description"], data["condition"], data["price_per_week"]),
+        )
+        conn.commit()
+        conn.close()
+        flash("Buku berhasil ditambahkan.", "success")
+        return redirect(url_for("owner.my_books"))
+
+    return render_book_form({}, "add")
+
+
+@owner_bp.route("/books/<int:book_id>/edit", methods=["GET", "POST"])
+@login_required
+def edit_book(book_id):
+    conn = get_db_connection()
+    book = get_own_book(conn, book_id)
+    if book is None:
+        conn.close()
+        flash("Buku tidak ditemukan atau bukan milikmu.", "danger")
+        return redirect(url_for("owner.my_books"))
+
+    if request.method == "POST":
+        data, errors = read_book_form(request.form)
+        if errors:
+            conn.close()
+            for error in errors:
+                flash(error, "danger")
+            return render_book_form(data, "edit")
+
+        conn.execute(
+            "UPDATE books SET title = ?, author = ?, category = ?, "
+            "description = ?, condition = ?, price_per_week = ? WHERE id = ?",
+            (data["title"], data["author"], data["category"],
+             data["description"], data["condition"], data["price_per_week"],
+             book_id),
+        )
+        conn.commit()
+        conn.close()
+        flash("Buku berhasil diperbarui.", "success")
+        return redirect(url_for("owner.my_books"))
+
+    conn.close()
+    return render_book_form(dict(book), "edit")
+
+
+@owner_bp.route("/books/<int:book_id>/delete", methods=["POST"])
+@login_required
+def delete_book(book_id):
+    conn = get_db_connection()
+    book = get_own_book(conn, book_id)
+    if book is None:
+        conn.close()
+        flash("Buku tidak ditemukan atau bukan milikmu.", "danger")
+        return redirect(url_for("owner.my_books"))
+
+    # Buku yang sudah punya riwayat transaksi tidak boleh dihapus
+    used = conn.execute(
+        "SELECT COUNT(*) AS total FROM transactions WHERE book_id = ?",
+        (book_id,),
+    ).fetchone()
+    if used["total"] > 0:
+        conn.close()
+        flash("Buku tidak bisa dihapus karena sudah punya riwayat transaksi.",
+              "warning")
+        return redirect(url_for("owner.my_books"))
+
+    conn.execute("DELETE FROM books WHERE id = ?", (book_id,))
+    conn.commit()
+    conn.close()
+    flash("Buku berhasil dihapus.", "success")
+    return redirect(url_for("owner.my_books"))

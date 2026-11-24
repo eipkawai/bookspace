@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}{% if mode == 'edit' %}Edit{% else %}Tambah{% endif %} Buku - Bookspace{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <h2 class="mb-3">{% if mode == 'edit' %}Edit Buku{% else %}Tambah Buku{% endif %}</h2>
+        <form method="post">
+            <div class="mb-3">
+                <label class="form-label" for="title">Judul</label>
+                <input class="form-control" type="text" id="title" name="title"
+                       value="{{ book.get('title', '') }}" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="author">Penulis</label>
+                <input class="form-control" type="text" id="author" name="author"
+                       value="{{ book.get('author', '') }}" required>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label" for="category">Kategori</label>
+                    <select class="form-select" id="category" name="category">
+                        {% for c in categories %}
+                        <option value="{{ c }}" {% if book.get('category') == c %}selected{% endif %}>{{ c }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label" for="condition">Kondisi</label>
+                    <select class="form-select" id="condition" name="condition">
+                        {% for c in conditions %}
+                        <option value="{{ c }}" {% if book.get('condition') == c %}selected{% endif %}>{{ c }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="price_per_week">Harga sewa per minggu</label>
+                <select class="form-select" id="price_per_week" name="price_per_week">
+                    {% for p in price_options %}
+                    <option value="{{ p }}" {% if book.get('price_per_week')|string == p|string %}selected{% endif %}>
+                        {% if p == 0 %}Gratis (Rp 0){% else %}Rp {{ '{:,}'.format(p).replace(',', '.') }}{% endif %}
+                    </option>
+                    {% endfor %}
+                </select>
+                <div class="form-text">Harga ditentukan sistem, pilih salah satu.</div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="description">Deskripsi</label>
+                <textarea class="form-control" id="description" name="description"
+                          rows="4">{{ book.get('description', '') or '' }}</textarea>
+            </div>
+            <button class="btn btn-primary" type="submit">Simpan</button>
+            <a class="btn btn-link" href="{{ url_for('owner.my_books') }}">Batal</a>
+        </form>
+    </div>
+</div>
+{% endblock %}
