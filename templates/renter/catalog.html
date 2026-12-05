@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Katalog Buku - Bookspace{% endblock %}
+
+{% block content %}
+<h2 class="mb-3">Katalog Buku</h2>
+
+<form method="get" class="row g-2 mb-4">
+    <div class="col-md-5">
+        <input class="form-control" type="text" name="q"
+               placeholder="Cari judul atau penulis" value="{{ keyword }}">
+    </div>
+    <div class="col-md-3">
+        <select class="form-select" name="category">
+            <option value="">Semua kategori</option>
+            {% for c in categories %}
+            <option value="{{ c['category'] }}"
+                    {% if selected_category == c['category'] %}selected{% endif %}>
+                {{ c['category'] }}
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-2 d-flex align-items-center">
+        <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="available"
+                   value="1" id="available" {% if only_available %}checked{% endif %}>
+            <label class="form-check-label" for="available">Hanya tersedia</label>
+        </div>
+    </div>
+    <div class="col-md-2 d-grid">
+        <button class="btn btn-primary" type="submit">Cari</button>
+    </div>
+</form>
+
+{% if books %}
+<div class="row row-cols-1 row-cols-md-3 g-3">
+    {% for book in books %}
+    <div class="col">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">{{ book['title'] }}</h5>
+                <h6 class="card-subtitle mb-2 text-muted">{{ book['author'] }}</h6>
+                <p class="mb-1">
+                    <span class="badge bg-info text-dark">{{ book['category'] }}</span>
+                    {% if book['status'] == 'available' %}
+                        <span class="badge bg-success">Tersedia</span>
+                    {% else %}
+                        <span class="badge bg-secondary">Dipinjam</span>
+                    {% endif %}
+                </p>
+                <p class="mb-1">Kondisi: {{ book['condition'] }}</p>
+                <p class="mb-1">
+                    {% if book['price_per_week'] == 0 %}
+                        Gratis
+                    {% else %}
+                        Rp {{ '{:,}'.format(book['price_per_week']).replace(',', '.') }} / minggu
+                    {% endif %}
+                </p>
+                <p class="text-muted small mb-0">Pemilik: {{ book['owner_name'] }}</p>
+            </div>
+            <div class="card-footer">
+                <a class="btn btn-sm btn-outline-primary"
+                   href="{{ url_for('renter.book_detail', book_id=book['id']) }}">Lihat Detail</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<p class="text-muted">Tidak ada buku yang cocok dengan pencarianmu.</p>
+{% endif %}
+{% endblock %}
