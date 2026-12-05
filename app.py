@@ -5,6 +5,7 @@ from flask import Flask, render_template
 from database.db import init_db
 from routes.auth import auth_bp
 from routes.owner import owner_bp
+from routes.profile import profile_bp
 from routes.renter import renter_bp
 
 
@@ -17,6 +18,7 @@ app.secret_key = os.environ.get("SECRET_KEY", "bookspace-dev-secret-key")
 # Daftarkan blueprint tiap modul. Anggota lain menambahkan barisnya di sini.
 app.register_blueprint(auth_bp)
 app.register_blueprint(owner_bp)
+app.register_blueprint(profile_bp)
 app.register_blueprint(renter_bp)
 
 
