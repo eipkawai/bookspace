@@ -4,6 +4,7 @@ from flask import Flask, render_template, session
 
 from database.db import get_db_connection, init_db
 from routes.auth import auth_bp
+from routes.borrow import borrow_bp
 from routes.owner import owner_bp
 from routes.profile import profile_bp
 from routes.renter import renter_bp
@@ -16,6 +17,7 @@ app.secret_key = os.environ.get("SECRET_KEY", "bookspace-dev-secret-key")
 
 # Buat blueprint tiap modul
 app.register_blueprint(auth_bp)
+app.register_blueprint(borrow_bp)
 app.register_blueprint(owner_bp)
 app.register_blueprint(profile_bp)
 app.register_blueprint(renter_bp)

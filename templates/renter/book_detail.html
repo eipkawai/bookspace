@@ -3,33 +3,66 @@
 {% block title %}{{ book['title'] }} - Bookspace{% endblock %}
 
 {% block content %}
-<a class="btn btn-link ps-0" href="{{ url_for('renter.catalog') }}">&larr; Back to catalog</a>
+{% set palette = ['pink', 'green', 'yellow', 'blue'] %}
 
-<div class="card">
-    <div class="card-body">
-        <h2>{{ book['title'] }}</h2>
-        <h5 class="text-muted">{{ book['author'] }}</h5>
-        <p>
-            <span class="badge bg-info text-dark">{{ book['category'] }}</span>
-            {% if book['status'] == 'available' %}
-                <span class="badge bg-success">Ready to borrow</span>
-            {% else %}
-                <span class="badge bg-secondary">Currently borrowed</span>
-            {% endif %}
-        </p>
-        <p><strong>Condition:</strong> {{ book['condition'] }}</p>
-        <p>
-            <strong>Rental Price:</strong>
-            {% if book['price_per_week'] == 0 %}
-                Free
-            {% else %}
-                Rp {{ '{:,}'.format(book['price_per_week']).replace(',', '.') }} / week
-            {% endif %}
-        </p>
-        <p><strong>Description:</strong><br>{{ book['description'] or 'No description available yet.' }}</p>
-        <p class="text-muted mb-0">
-            Shared by: {{ book['owner_name'] }}{% if book['owner_city'] %} ({{ book['owner_city'] }}){% endif %}
-        </p>
+<a class="btn btn-link ps-0 mb-3" href="{{ url_for('renter.catalog') }}">&larr; Back to Catalog</a>
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body d-flex flex-column gap-3">
+                <div class="cover cover-{{ palette[book['id'] % 4] }}">{{ book['title'][0]|upper }}</div>
+                <div>
+                    <div class="text-muted small">Rental Price</div>
+                    <div class="price fs-4">
+                        {% if book['price_per_week'] == 0 %}Free{% else %}Rp {{ '{:,}'.format(book['price_per_week']).replace(',', '.') }} / week{% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body p-4">
+                <h2 class="mb-1">{{ book['title'] }}</h2>
+                <p class="text-muted mb-3">{{ book['author'] }}</p>
+
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <span class="tag tag-blue">{{ book['category'] }}</span>
+                    {% if book['status'] == 'available' %}
+                        <span class="tag tag-green">Ready to borrow</span>
+                    {% else %}
+                        <span class="tag tag-pink">Currently borrowed</span>
+                    {% endif %}
+                </div>
+
+                <dl class="row mb-3">
+                    <dt class="col-sm-3 text-muted fw-normal">Condition</dt>
+                    <dd class="col-sm-9">{{ book['condition'] }}</dd>
+                    <dt class="col-sm-3 text-muted fw-normal">Shared by</dt>
+                    <dd class="col-sm-9">
+                        {{ book['owner_name'] }}{% if book['owner_city'] %} ({{ book['owner_city'] }}){% endif %}
+                    </dd>
+                </dl>
+
+                <h5>Description</h5>
+                <p>{{ book['description'] or 'No description yet.' }}</p>
+
+                <div class="d-flex flex-wrap gap-2 pt-2">
+                    {% if not session.get('user_id') %}
+                        <a class="btn btn-primary btn-lg" href="{{ url_for('auth.login') }}">Sign in to borrow</a>
+                    {% elif session['user_id'] == book['owner_id'] %}
+                        <span class="tag tag-yellow align-self-center">This is your book</span>
+                        <a class="btn btn-outline-primary" href="{{ url_for('owner.edit_book', book_id=book['id']) }}">Edit book</a>
+                    {% elif book['status'] == 'available' %}
+                        <a class="btn btn-primary btn-lg" href="{{ url_for('borrow.request_borrow', book_id=book['id']) }}">Request to Borrow</a>
+                    {% else %}
+                        <button class="btn btn-outline-primary btn-lg" type="button" disabled>Currently borrowed</button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
     </div>
 </div>
 {% endblock %}
