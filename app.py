@@ -1,31 +1,65 @@
 import os
 
-from flask import Flask, render_template
+from flask import Flask, render_template, session
 
-from database.db import init_db
+from database.db import get_db_connection, init_db
 from routes.auth import auth_bp
 from routes.owner import owner_bp
 from routes.profile import profile_bp
 from routes.renter import renter_bp
 
-
 app = Flask(__name__)
 
-# Kunci untuk menandatangani session. Untuk tugas ini cukup nilai default,
+# Kunci untuk menandatangani session. Nilai default,
 # tapi bisa diganti lewat environment variable SECRET_KEY.
 app.secret_key = os.environ.get("SECRET_KEY", "bookspace-dev-secret-key")
 
-# Daftarkan blueprint tiap modul. Anggota lain menambahkan barisnya di sini.
+# Buat blueprint tiap modul
 app.register_blueprint(auth_bp)
 app.register_blueprint(owner_bp)
 app.register_blueprint(profile_bp)
 app.register_blueprint(renter_bp)
 
 
-
 @app.route("/")
 def home():
-    return render_template("index.html")
+    conn = get_db_connection()
+
+    # Empat buku tersedia yang paling baru ditambahkan
+    latest_books = conn.execute(
+        "SELECT books.*, users.username AS owner_name "
+        "FROM books JOIN users ON books.owner_id = users.id "
+        "WHERE books.status = 'available' "
+        "ORDER BY books.created_at DESC LIMIT 4"
+    ).fetchall()
+
+    # Ringkasan angka khusus untuk pengguna yang sudah login
+    stats = None
+    if "user_id" in session:
+        user_id = session["user_id"]
+        stats = {
+            "active_loans": conn.execute(
+                "SELECT COUNT(*) FROM transactions "
+                "WHERE borrower_id = ? AND status IN ('approved', 'ongoing')",
+                (user_id,),
+            ).fetchone()[0],
+            "pending_requests": conn.execute(
+                "SELECT COUNT(*) FROM transactions "
+                "WHERE owner_id = ? AND status = 'pending'",
+                (user_id,),
+            ).fetchone()[0],
+            "my_books": conn.execute(
+                "SELECT COUNT(*) FROM books WHERE owner_id = ?", (user_id,)
+            ).fetchone()[0],
+            "completed": conn.execute(
+                "SELECT COUNT(*) FROM transactions "
+                "WHERE (borrower_id = ? OR owner_id = ?) AND status = 'completed'",
+                (user_id, user_id),
+            ).fetchone()[0],
+        }
+
+    conn.close()
+    return render_template("index.html", latest_books=latest_books, stats=stats)
 
 
 if __name__ == "__main__":
