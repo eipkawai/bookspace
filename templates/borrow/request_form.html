@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Request to Borrow - Bookspace{% endblock %}
+
+{% block content %}
+{% set palette = ['pink', 'green', 'yellow', 'blue'] %}
+
+<div class="page-header">
+    <h2>Request to Borrow</h2>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body d-flex flex-column gap-3">
+                <div class="cover cover-{{ palette[book['id'] % 4] }}">{{ book['title'][0]|upper }}</div>
+                <div>
+                    <h5 class="mb-1">{{ book['title'] }}</h5>
+                    <div class="text-muted small">{{ book['author'] }}</div>
+                </div>
+                <div class="text-muted small">Owner: {{ book['owner_name'] }}</div>
+                <div class="price">
+                    {% if book['price_per_week'] == 0 %}Free{% else %}Rp {{ '{:,}'.format(book['price_per_week']).replace(',', '.') }} / week{% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body p-4">
+                <form method="post" id="borrow-form" data-price="{{ book['price_per_week'] }}">
+                    <div class="mb-3">
+                        <label class="form-label" for="duration_weeks">Borrowing duration</label>
+                        <select class="form-select" id="duration_weeks" name="duration_weeks">
+                            {% for w in range(1, max_weeks + 1) %}
+                            <option value="{{ w }}">{{ w }} week{% if w > 1 %}s{% endif %}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="card mb-4">
+                        <div class="card-body d-flex justify-content-between align-items-center">
+                            <span class="fw-bold">Total price</span>
+                            <span class="price fs-4" id="total-price"></span>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-primary" type="submit">Send Request</button>
+                    <a class="btn btn-outline-primary ms-2"
+                       href="{{ url_for('renter.book_detail', book_id=book['id']) }}">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // JavaScript hanya menampilkan total harga. Hitungan resmi tetap di Python.
+    const form = document.getElementById("borrow-form");
+    const select = document.getElementById("duration_weeks");
+    const totalEl = document.getElementById("total-price");
+    const pricePerWeek = Number(form.dataset.price);
+
+    function formatPrice(amount) {
+        if (amount === 0) {
+            return "Free";
+        }
+        return "Rp " + amount.toLocaleString("id-ID");
+    }
+
+    function updateTotal() {
+        totalEl.textContent = formatPrice(pricePerWeek * Number(select.value));
+    }
+
+    select.addEventListener("change", updateTotal);
+    updateTotal();
+</script>
+{% endblock %}
