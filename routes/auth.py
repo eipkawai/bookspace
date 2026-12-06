@@ -19,13 +19,13 @@ def register():
         # Validasi input: kumpulkan semua pesan error ke dalam list
         errors = []
         if full_name == "" or username == "" or email == "" or password == "":
-            errors.append("Semua kolom wajib diisi.")
+            errors.append("All fields are required.")
         if "@" not in email:
-            errors.append("Format email tidak valid.")
+            errors.append("Invalid email format.")
         if len(password) < 6:
-            errors.append("Password minimal 6 karakter.")
+            errors.append("Password must be at least 6 characters long.")
         if password != confirm_password:
-            errors.append("Konfirmasi password tidak cocok.")
+            errors.append("Passwords do not match.")
 
         # Cek apakah username atau email sudah dipakai
         if not errors:
@@ -35,7 +35,7 @@ def register():
                 (username, email),
             ).fetchone()
             if existing:
-                errors.append("Username atau email sudah terdaftar.")
+                errors.append("Username or email is already registered.")
             else:
                 conn.execute(
                     "INSERT INTO users (username, email, password_hash, full_name) "
@@ -50,7 +50,7 @@ def register():
                 flash(error, "danger")
             return render_template("auth/register.html", form=request.form)
 
-        flash("Registrasi berhasil. Silakan login.", "success")
+        flash("Registration successful. Please sign in.", "success")
         return redirect(url_for("auth.login"))
 
     return render_template("auth/register.html", form={})
@@ -70,14 +70,14 @@ def login():
         conn.close()
 
         if user is None or not check_password_hash(user["password_hash"], password):
-            flash("Username/email atau password salah.", "danger")
+            flash("Incorrect username/email or password.", "danger")
             return render_template("auth/login.html")
 
         # Simpan identitas pengguna di session sebagai tanda sudah login
         session.clear()
         session["user_id"] = user["id"]
         session["username"] = user["username"]
-        flash("Selamat datang, " + user["full_name"] + "!", "success")
+        flash("Welcome, " + user["full_name"] + "!", "success")
         return redirect(url_for("home"))
 
     return render_template("auth/login.html")
@@ -86,5 +86,5 @@ def login():
 @auth_bp.route("/logout")
 def logout():
     session.clear()
-    flash("Kamu sudah logout.", "info")
+    flash("You have signed out.", "info")
     return redirect(url_for("home"))
