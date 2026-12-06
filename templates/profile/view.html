@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 
-{% block title %}Profil Saya - Bookspace{% endblock %}
+{% block title %}My Profile - Bookspace{% endblock %}
 
 {% block content %}
 <div class="page-header">
-    <h2>Profil Saya</h2>
-    <a class="btn btn-primary" href="{{ url_for('profile.edit_profile') }}">Edit Profil</a>
+    <h2>My Profile</h2>
+    <a class="btn btn-primary" href="{{ url_for('profile.edit_profile') }}">Edit Profile</a>
 </div>
 
 <div class="row g-4">
@@ -24,8 +24,8 @@
     <div class="col-md-8">
         <div class="card mb-3">
             <div class="card-body p-4">
-                <h5>Tentang saya</h5>
-                <p class="mb-0">{{ user['bio'] or 'Belum ada bio.' }}</p>
+                <h5>About me</h5>
+                <p class="mb-0">{{ user['bio'] or 'This space is yours to fill.' }}</p>
             </div>
         </div>
         <div class="card">
@@ -33,11 +33,11 @@
                 <dl class="row mb-0">
                     <dt class="col-sm-4 text-muted fw-normal">Email</dt>
                     <dd class="col-sm-8">{{ user['email'] }}</dd>
-                    <dt class="col-sm-4 text-muted fw-normal">Kota</dt>
+                    <dt class="col-sm-4 text-muted fw-normal">City</dt>
                     <dd class="col-sm-8">{{ user['city'] or '-' }}</dd>
-                    <dt class="col-sm-4 text-muted fw-normal">Bergabung sejak</dt>
+                    <dt class="col-sm-4 text-muted fw-normal">Member since</dt>
                     <dd class="col-sm-8">{{ user['created_at'][:10] }}</dd>
-                    <dt class="col-sm-4 text-muted fw-normal">Jumlah buku</dt>
+                    <dt class="col-sm-4 text-muted fw-normal">Total Books</dt>
                     <dd class="col-sm-8 mb-0">{{ book_count }}</dd>
                 </dl>
             </div>

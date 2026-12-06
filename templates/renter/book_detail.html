@@ -3,7 +3,7 @@
 {% block title %}{{ book['title'] }} - Bookspace{% endblock %}
 
 {% block content %}
-<a class="btn btn-link ps-0" href="{{ url_for('renter.catalog') }}">&larr; Kembali ke katalog</a>
+<a class="btn btn-link ps-0" href="{{ url_for('renter.catalog') }}">&larr; Back to catalog</a>
 
 <div class="card">
     <div class="card-body">
@@ -12,23 +12,23 @@
         <p>
             <span class="badge bg-info text-dark">{{ book['category'] }}</span>
             {% if book['status'] == 'available' %}
-                <span class="badge bg-success">Tersedia</span>
+                <span class="badge bg-success">Ready to borrow</span>
             {% else %}
-                <span class="badge bg-secondary">Sedang dipinjam</span>
+                <span class="badge bg-secondary">Currently borrowed</span>
             {% endif %}
         </p>
-        <p><strong>Kondisi:</strong> {{ book['condition'] }}</p>
+        <p><strong>Condition:</strong> {{ book['condition'] }}</p>
         <p>
-            <strong>Harga sewa:</strong>
+            <strong>Rental Price:</strong>
             {% if book['price_per_week'] == 0 %}
-                Gratis
+                Free
             {% else %}
-                Rp {{ '{:,}'.format(book['price_per_week']).replace(',', '.') }} / minggu
+                Rp {{ '{:,}'.format(book['price_per_week']).replace(',', '.') }} / week
             {% endif %}
         </p>
-        <p><strong>Deskripsi:</strong><br>{{ book['description'] or 'Tidak ada deskripsi.' }}</p>
+        <p><strong>Description:</strong><br>{{ book['description'] or 'No description available yet.' }}</p>
         <p class="text-muted mb-0">
-            Pemilik: {{ book['owner_name'] }}{% if book['owner_city'] %} ({{ book['owner_city'] }}){% endif %}
+            Shared by: {{ book['owner_name'] }}{% if book['owner_city'] %} ({{ book['owner_city'] }}){% endif %}
         </p>
     </div>
 </div>

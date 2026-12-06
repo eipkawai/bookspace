@@ -6,8 +6,8 @@ from helpers import login_required
 
 owner_bp = Blueprint("owner", __name__, url_prefix="/owner")
 
-CATEGORIES = ["Fiksi", "Non-Fiksi", "Pelajaran", "Komik", "Sains", "Lainnya"]
-CONDITIONS = ["Baru", "Baik", "Cukup"]
+CATEGORIES = ["Fiction", "Non-Fiction", "Academic", "Comics", "Science", "Others"]
+CONDITIONS = ["New", "Good", "Fair"]
 
 # Harga sewa per minggu ditentukan sistem. Pemilik hanya memilih dari daftar ini.
 PRICE_OPTIONS = [0, 2000, 5000]
@@ -33,22 +33,22 @@ def read_book_form(form):
 
     errors = []
     if data["title"] == "" or data["author"] == "":
-        errors.append("Judul dan penulis wajib diisi.")
+        errors.append("Title and author are required.")
     if data["category"] not in CATEGORIES:
-        errors.append("Kategori tidak valid.")
+        errors.append("Invalid category.")
     if data["condition"] not in CONDITIONS:
-        errors.append("Kondisi buku tidak valid.")
+        errors.append("Invalid book condition.")
 
     # Harga harus angka DAN salah satu dari pilihan yang ditentukan sistem
     try:
         price = int(data["price_per_week"])
     except ValueError:
-        errors.append("Harga sewa tidak valid.")
+        errors.append("Invalid rental price.")
     else:
         if price in PRICE_OPTIONS:
             data["price_per_week"] = price
         else:
-            errors.append("Harga sewa harus salah satu dari pilihan yang tersedia.")
+            errors.append("Rental price must be one of the available options.")
 
     return data, errors
 
@@ -92,7 +92,7 @@ def add_book():
         )
         conn.commit()
         conn.close()
-        flash("Buku berhasil ditambahkan.", "success")
+        flash("Book added successfully.", "success")
         return redirect(url_for("owner.my_books"))
 
     return render_book_form({}, "add")
@@ -105,7 +105,7 @@ def edit_book(book_id):
     book = get_own_book(conn, book_id)
     if book is None:
         conn.close()
-        flash("Buku tidak ditemukan atau bukan milikmu.", "danger")
+        flash("Book not found or you do not own this book.", "danger")
         return redirect(url_for("owner.my_books"))
 
     if request.method == "POST":
@@ -125,7 +125,7 @@ def edit_book(book_id):
         )
         conn.commit()
         conn.close()
-        flash("Buku berhasil diperbarui.", "success")
+        flash("Book updated successfully.", "success")
         return redirect(url_for("owner.my_books"))
 
     conn.close()
@@ -139,7 +139,7 @@ def delete_book(book_id):
     book = get_own_book(conn, book_id)
     if book is None:
         conn.close()
-        flash("Buku tidak ditemukan atau bukan milikmu.", "danger")
+        flash("Book not found or you do not own this book.", "danger")
         return redirect(url_for("owner.my_books"))
 
     # Buku yang sudah punya riwayat transaksi tidak boleh dihapus
@@ -149,12 +149,12 @@ def delete_book(book_id):
     ).fetchone()
     if used["total"] > 0:
         conn.close()
-        flash("Buku tidak bisa dihapus karena sudah punya riwayat transaksi.",
+        flash("This book cannot be deleted because it has transaction history.",
               "warning")
         return redirect(url_for("owner.my_books"))
 
     conn.execute("DELETE FROM books WHERE id = ?", (book_id,))
     conn.commit()
     conn.close()
-    flash("Buku berhasil dihapus.", "success")
+    flash("Book deleted successfully.", "success")
     return redirect(url_for("owner.my_books"))
