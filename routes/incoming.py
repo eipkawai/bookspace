@@ -1,0 +1,99 @@
+from flask import Blueprint, flash, redirect, render_template, session, url_for
+
+from database.db import get_db_connection
+from helpers import login_required
+
+incoming_bp = Blueprint("incoming", __name__, url_prefix="/incoming")
+
+
+@incoming_bp.route("/")
+@login_required
+def list_requests():
+    conn = get_db_connection()
+    rows = conn.execute(
+        "SELECT transactions.*, books.title AS book_title, "
+        "users.username AS borrower_name "
+        "FROM transactions "
+        "JOIN books ON transactions.book_id = books.id "
+        "JOIN users ON transactions.borrower_id = users.id "
+        "WHERE transactions.owner_id = ? "
+        "ORDER BY transactions.created_at DESC",
+        (session["user_id"],),
+    ).fetchall()
+    conn.close()
+
+    # Pisahkan permintaan yang menunggu keputusan dari yang sudah diproses
+    pending = [row for row in rows if row["status"] == "pending"]
+    handled = [row for row in rows if row["status"] != "pending"]
+    return render_template("incoming/requests.html",
+                           pending=pending, handled=handled)
+
+
+def get_pending_request(conn, transaction_id):
+    """Mengambil permintaan hanya jika milik pemilik yang login dan masih pending."""
+    return conn.execute(
+        "SELECT * FROM transactions "
+        "WHERE id = ? AND owner_id = ? AND status = 'pending'",
+        (transaction_id, session["user_id"]),
+    ).fetchone()
+
+
+@incoming_bp.route("/<int:transaction_id>/approve", methods=["POST"])
+@login_required
+def approve(transaction_id):
+    conn = get_db_connection()
+    transaction = get_pending_request(conn, transaction_id)
+    if transaction is None:
+        conn.close()
+        flash("Request not found or already handled.", "danger")
+        return redirect(url_for("incoming.list_requests"))
+
+    book = conn.execute(
+        "SELECT status FROM books WHERE id = ?", (transaction["book_id"],)
+    ).fetchone()
+    if book["status"] != "available":
+        conn.close()
+        flash("This book is no longer available.", "danger")
+        return redirect(url_for("incoming.list_requests"))
+
+    # Tiga perubahan ini disimpan sekaligus lewat satu commit
+    conn.execute(
+        "UPDATE transactions SET status = 'approved' WHERE id = ?",
+        (transaction_id,),
+    )
+    conn.execute(
+        "UPDATE books SET status = 'borrowed' WHERE id = ?",
+        (transaction["book_id"],),
+    )
+    # Permintaan lain yang masih menunggu untuk buku yang sama otomatis ditolak
+    conn.execute(
+        "UPDATE transactions SET status = 'rejected' "
+        "WHERE book_id = ? AND status = 'pending' AND id <> ?",
+        (transaction["book_id"], transaction_id),
+    )
+    conn.commit()
+    conn.close()
+
+    flash("Request approved. The book is now marked as borrowed.", "success")
+    return redirect(url_for("incoming.list_requests"))
+
+
+@incoming_bp.route("/<int:transaction_id>/reject", methods=["POST"])
+@login_required
+def reject(transaction_id):
+    conn = get_db_connection()
+    transaction = get_pending_request(conn, transaction_id)
+    if transaction is None:
+        conn.close()
+        flash("Request not found or already handled.", "danger")
+        return redirect(url_for("incoming.list_requests"))
+
+    conn.execute(
+        "UPDATE transactions SET status = 'rejected' WHERE id = ?",
+        (transaction_id,),
+    )
+    conn.commit()
+    conn.close()
+
+    flash("Request rejected.", "info")
+    return redirect(url_for("incoming.list_requests"))
