@@ -25,7 +25,9 @@
                 <a class="nb-link {% if request.endpoint and request.endpoint.startswith('owner.') %}active{% endif %}"
                    href="{{ url_for('owner.my_books') }}">My Books</a>
                 <a class="nb-link {% if request.endpoint and request.endpoint.startswith('incoming.') %}active{% endif %}"
-   href="{{ url_for('incoming.list_requests') }}">Incoming</a>
+                   href="{{ url_for('incoming.list_requests') }}">Incoming</a>
+                <a class="nb-link {% if request.endpoint and request.endpoint.startswith('my_requests.') %}active{% endif %}"
+                   href="{{ url_for('my_requests.list_requests') }}">My Requests</a>
                 {% endif %}
             </nav>
 
