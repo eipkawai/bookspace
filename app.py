@@ -9,6 +9,7 @@ from routes.incoming import incoming_bp
 from routes.owner import owner_bp
 from routes.profile import profile_bp
 from routes.renter import renter_bp
+from routes.my_requests import my_requests_bp
 
 app = Flask(__name__)
 
@@ -23,6 +24,7 @@ app.register_blueprint(incoming_bp)
 app.register_blueprint(owner_bp)
 app.register_blueprint(profile_bp)
 app.register_blueprint(renter_bp)
+app.register_blueprint(my_requests_bp)
 
 
 @app.route("/")

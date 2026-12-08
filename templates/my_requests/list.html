@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}My Requests - Bookspace{% endblock %}
+
+{% block content %}
+{% set status_colors = {'pending': 'yellow', 'approved': 'green', 'rejected': 'pink',
+                        'ongoing': 'blue', 'returned': 'blue', 'completed': 'green',
+                        'cancelled': 'pink'} %}
+
+<div class="page-header">
+    <h2>My Requests</h2>
+    <a class="btn btn-primary" href="{{ url_for('renter.catalog') }}">Browse Catalog</a>
+</div>
+
+{% if items %}
+<div class="table-responsive">
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Book</th>
+                <th>Owner</th>
+                <th>Duration</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Requested on</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for t in items %}
+            <tr>
+                <td>
+                    <a href="{{ url_for('renter.book_detail', book_id=t['book_id']) }}">{{ t['book_title'] }}</a>
+                </td>
+                <td>{{ t['owner_name'] }}</td>
+                <td>{{ t['duration_weeks'] }} week{% if t['duration_weeks'] > 1 %}s{% endif %}</td>
+                <td>
+                    {% if t['total_price'] == 0 %}Free{% else %}Rp {{ '{:,}'.format(t['total_price']).replace(',', '.') }}{% endif %}
+                </td>
+                <td><span class="tag tag-{{ status_colors[t['status']] }}">{{ t['status']|capitalize }}</span></td>
+                <td>{{ t['created_at'][:10] }}</td>
+                <td class="text-nowrap">
+                    {% if t['status'] in ['pending', 'approved'] %}
+                    <form method="post" action="{{ url_for('my_requests.cancel', transaction_id=t['id']) }}"
+                          onsubmit="return confirm('Cancel this request?');">
+                        <button class="btn btn-sm btn-danger" type="submit">Cancel</button>
+                    </form>
+                    {% else %}
+                    <span class="text-muted">-</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="card">
+    <div class="card-body p-4 text-center">
+        <h5>No requests yet</h5>
+        <p class="text-muted mb-3">Find a book you like and send your first borrow request.</p>
+        <a class="btn btn-primary" href="{{ url_for('renter.catalog') }}">Browse Catalog</a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
