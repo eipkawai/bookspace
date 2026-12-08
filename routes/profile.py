@@ -33,7 +33,7 @@ def view_profile():
 
     if user is None:
         session.clear()
-        flash("Akun tidak ditemukan. Silakan login ulang.", "warning")
+        flash("Account not found. Please sign in again.", "warning")
         return redirect(url_for("auth.login"))
 
     return render_template("profile/view.html", user=user, book_count=book_count)
@@ -52,13 +52,13 @@ def edit_profile():
 
         errors = []
         if full_name == "":
-            errors.append("Nama lengkap wajib diisi.")
+            errors.append("Full name is required.")
         if len(full_name) > 60:
-            errors.append("Nama lengkap maksimal 60 karakter.")
+            errors.append("Full name must not exceed 60 characters.")
         if len(city) > 40:
-            errors.append("Kota maksimal 40 karakter.")
+            errors.append("City must not exceed 40 characters.")
         if len(bio) > 300:
-            errors.append("Bio maksimal 300 karakter.")
+            errors.append("Bio must not exceed 300 characters.")
 
         if errors:
             conn.close()
@@ -74,7 +74,7 @@ def edit_profile():
         )
         conn.commit()
         conn.close()
-        flash("Profil berhasil diperbarui.", "success")
+        flash("Profile updated successfully.", "success")
         return redirect(url_for("profile.view_profile"))
 
     conn.close()

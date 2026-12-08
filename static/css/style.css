@@ -1,0 +1,327 @@
+/* Ini style neon gitu */
+
+:root {
+    --cream: #FFF4D6;
+    --surface: #FFFFFF;
+    --ink: #111111;
+    --muted: #474646;
+    --subtle: #FBF0D2;
+    --blue: #4D96FF;
+    --pink: #FF6B9D;
+    --green: #6BCB77;
+    --yellow: #FFD93D;
+    --shadow: 4px 4px 0 var(--ink);
+}
+
+/* ---------- Base ---------- */
+body {
+    background: var(--cream);
+    color: var(--ink);
+    font-family: "DM Sans", system-ui, sans-serif;
+}
+h1, h2, h3, h4, h5, h6 {
+    font-family: "Space Grotesk", sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+a { color: var(--ink); }
+.text-muted { color: var(--muted) !important; }
+.font-mono { font-family: "Space Mono", monospace; font-weight: 700; }
+.material-symbols-outlined {
+    font-family: "Material Symbols Outlined";
+    font-size: 1.5rem;
+    line-height: 1;
+    vertical-align: middle;
+    font-weight: 400;
+}
+
+/* ---------- Tombol ---------- */
+.btn {
+    font-family: "Space Grotesk", sans-serif;
+    font-weight: 700;
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    border-radius: 4px;
+    box-shadow: var(--shadow);
+    transition: transform 80ms ease-out, box-shadow 80ms ease-out,
+                background-color 80ms ease-out;
+}
+.btn:hover {
+    color: var(--ink);
+    transform: translate(-1px, -1px);
+    box-shadow: 5px 5px 0 var(--ink);
+}
+.btn:active {
+    transform: translate(2px, 2px) !important;
+    box-shadow: 2px 2px 0 var(--ink) !important;
+}
+.btn-sm { box-shadow: 3px 3px 0 var(--ink); }
+
+.btn-primary {
+    --bs-btn-bg: var(--blue);
+    --bs-btn-color: var(--ink);
+    --bs-btn-border-color: var(--ink);
+    --bs-btn-hover-bg: #6aa9ff;
+    --bs-btn-hover-color: var(--ink);
+    --bs-btn-hover-border-color: var(--ink);
+    --bs-btn-active-bg: #3a85f0;
+    --bs-btn-active-color: var(--ink);
+    --bs-btn-active-border-color: var(--ink);
+}
+.btn-outline-primary {
+    --bs-btn-bg: var(--surface);
+    --bs-btn-color: var(--ink);
+    --bs-btn-border-color: var(--ink);
+    --bs-btn-hover-bg: var(--subtle);
+    --bs-btn-hover-color: var(--ink);
+    --bs-btn-hover-border-color: var(--ink);
+    --bs-btn-active-bg: var(--subtle);
+    --bs-btn-active-color: var(--ink);
+    --bs-btn-active-border-color: var(--ink);
+}
+.btn-outline-danger, .btn-danger {
+    --bs-btn-bg: var(--pink);
+    --bs-btn-color: var(--ink);
+    --bs-btn-border-color: var(--ink);
+    --bs-btn-hover-bg: #ff86ae;
+    --bs-btn-hover-color: var(--ink);
+    --bs-btn-hover-border-color: var(--ink);
+    --bs-btn-active-bg: #f2558a;
+    --bs-btn-active-color: var(--ink);
+    --bs-btn-active-border-color: var(--ink);
+}
+.btn-success {
+    --bs-btn-bg: var(--green);
+    --bs-btn-color: var(--ink);
+    --bs-btn-border-color: var(--ink);
+    --bs-btn-hover-bg: #86d990;
+    --bs-btn-hover-color: var(--ink);
+    --bs-btn-hover-border-color: var(--ink);
+}
+.btn-accent {
+    --bs-btn-bg: var(--yellow);
+    --bs-btn-color: var(--ink);
+    --bs-btn-border-color: var(--ink);
+    --bs-btn-hover-bg: #ffe36b;
+    --bs-btn-hover-color: var(--ink);
+    --bs-btn-hover-border-color: var(--ink);
+}
+.btn-link {
+    border: 0;
+    box-shadow: none;
+    text-decoration: underline;
+}
+.btn-link:hover { transform: none; box-shadow: none; }
+
+/* ---------- Kartu, form, tabel ---------- */
+.card {
+    background: var(--surface);
+    border: 2px solid var(--ink);
+    border-radius: 6px;
+    box-shadow: var(--shadow);
+}
+.card-footer {
+    background: transparent;
+    border-top: 2px solid var(--ink);
+}
+
+.form-label {
+    font-family: "Space Grotesk", sans-serif;
+    font-weight: 700;
+    font-size: 0.875rem;
+}
+.form-control, .form-select {
+    background-color: var(--surface);
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    border-radius: 4px;
+    box-shadow: 3px 3px 0 var(--ink);
+}
+.form-control:focus, .form-select:focus {
+    background-color: #fffbea;
+    border-color: var(--ink);
+    box-shadow: 3px 3px 0 var(--ink);
+    outline: 0;
+}
+.form-control::placeholder { color: var(--muted); }
+.form-check-input {
+    border: 2px solid var(--ink);
+    border-radius: 2px;
+}
+.form-check-input:checked {
+    background-color: var(--blue);
+    border-color: var(--ink);
+}
+.form-check-input:focus { box-shadow: none; border-color: var(--ink); }
+.form-text { color: var(--muted); }
+
+.table-responsive {
+    background: var(--surface);
+    border: 2px solid var(--ink);
+    border-radius: 6px;
+    box-shadow: var(--shadow);
+}
+.table {
+    --bs-table-bg: transparent;
+    --bs-table-striped-bg: var(--subtle);
+    --bs-table-border-color: var(--ink);
+    margin: 0;
+}
+.table > thead > tr > th {
+    background: var(--yellow);
+    border-bottom: 2px solid var(--ink);
+    font-family: "Space Grotesk", sans-serif;
+    font-weight: 700;
+    color: var(--ink);
+}
+.table > :not(caption) > * > * { padding: 0.8rem 1rem; color: var(--ink); }
+
+/* ---------- Badge dan alert ---------- */
+.badge {
+    border: 2px solid var(--ink);
+    border-radius: 2px;
+    color: var(--ink) !important;
+    font-weight: 700;
+    padding: 0.35em 0.6em;
+}
+.badge.bg-success { background: var(--green) !important; }
+.badge.bg-secondary { background: #e4dfd0 !important; }
+.badge.bg-info { background: var(--blue) !important; }
+.badge.bg-warning { background: var(--yellow) !important; }
+.badge.bg-danger { background: var(--pink) !important; }
+.badge.text-bg-light { background: var(--surface) !important; }
+
+.alert {
+    border: 2px solid var(--ink);
+    border-radius: 4px;
+    box-shadow: var(--shadow);
+    color: var(--ink);
+    font-weight: 500;
+}
+.alert-success { background: var(--green); }
+.alert-danger { background: var(--pink); }
+.alert-warning { background: var(--yellow); }
+.alert-info { background: var(--blue); }
+
+/* ---------- Navbar ---------- */
+.nb-header {
+    background: var(--surface);
+    border-bottom: 2px solid var(--ink);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+}
+.nb-bar {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 0.9rem 48px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+.nb-logo {
+    font-family: "Space Grotesk", sans-serif;
+    font-weight: 700;
+    font-size: 1.5rem;
+    color: var(--ink);
+    text-decoration: none;
+    background: var(--yellow);
+    border: 2px solid var(--ink);
+    border-radius: 2px;
+    box-shadow: var(--shadow);
+    padding: 0.1rem 0.9rem;
+}
+.nb-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.nb-link {
+    font-family: "Space Grotesk", sans-serif;
+    font-weight: 700;
+    font-size: 0.875rem;
+    color: var(--ink);
+    text-decoration: none;
+    padding: 0.3rem 1rem;
+    border: 2px solid transparent;
+    border-radius: 4px;
+}
+.nb-link:hover { border-color: var(--ink); background: var(--subtle); color: var(--ink); }
+.nb-link.active {
+    background: var(--yellow);
+    border-color: var(--ink);
+    box-shadow: var(--shadow);
+}
+.nb-avatar {
+    width: 24px;
+    height: 24px;
+    background: var(--green);
+    border: 2px solid var(--ink);
+    border-radius: 2px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    margin-right: 0.4rem;
+}
+.nb-main { max-width: 1440px; margin: 0 auto; padding: 48px; }
+.nb-footer {
+    border-top: 2px solid var(--ink);
+    background: var(--surface);
+    padding: 1.25rem 0;
+    text-align: center;
+    font-weight: 500;
+}
+@media (max-width: 768px) {
+    .nb-bar { padding: 0.75rem 16px; }
+    .nb-main { padding: 24px 16px; }
+}
+
+/* ---------- Komponen Bookspace ---------- */
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+}
+.page-header h2 { margin: 0; }
+
+.display-title { font-size: clamp(2rem, 4vw, 3rem); line-height: 1.08; }
+
+.tag {
+    display: inline-block;
+    border: 2px solid var(--ink);
+    border-radius: 2px;
+    padding: 0.15rem 0.6rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+.tag-green { background: var(--green); }
+.tag-yellow { background: var(--yellow); }
+.tag-pink { background: var(--pink); }
+.tag-blue { background: var(--blue); }
+
+/* Sampul buku: kotak berwarna dengan huruf awal judul */
+.cover {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 9rem;
+    border: 2px solid var(--ink);
+    border-radius: 4px;
+    font-family: "Space Grotesk", sans-serif;
+    font-weight: 700;
+    font-size: 3rem;
+}
+.cover-pink { background: var(--pink); }
+.cover-green { background: var(--green); }
+.cover-yellow { background: var(--yellow); }
+.cover-blue { background: var(--blue); }
+
+.stat-number {
+    font-family: "Space Grotesk", sans-serif;
+    font-weight: 700;
+    font-size: 3rem;
+    line-height: 1;
+}
+.price { font-family: "Space Mono", monospace; font-weight: 700; }
