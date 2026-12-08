@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+ 
+{% block title %}Verify Email - Bookspace{% endblock %}
+ 
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card">
+            <div class="card-body p-4">
+                <h2 class="mb-1">Verify your email</h2>
+                <p class="text-muted mb-4">Enter the 6-digit code for {{ user['email'] }}.</p>
+ 
+                <div class="card mb-4" style="background: var(--yellow, #FFD93D);">
+                    <div class="card-body">
+                        <div class="fw-bold small">Demo mode</div>
+                        <div class="small">This project has no email server, so the code is shown here instead.</div>
+                        <div class="font-mono fs-3 mt-2">{{ user['verification_code'] }}</div>
+                    </div>
+                </div>
+ 
+                <form method="post" class="mb-3">
+                    <label class="form-label" for="code">Verification code</label>
+                    <input class="form-control mb-3" type="text" id="code" name="code"
+                           maxlength="6" inputmode="numeric" autocomplete="off" required>
+                    <button class="btn btn-primary" type="submit">Verify</button>
+                    <a class="btn btn-link" href="{{ url_for('profile.view_profile') }}">Later</a>
+                </form>
+ 
+                <form method="post" action="{{ url_for('profile.resend_code') }}">
+                    <button class="btn btn-outline-primary btn-sm" type="submit">Generate a new code</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

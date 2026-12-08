@@ -1,3 +1,5 @@
+import random
+
 from flask import (Blueprint, flash, redirect, render_template, request,
                    session, url_for)
 
@@ -12,6 +14,10 @@ def get_current_user(conn):
     return conn.execute(
         "SELECT * FROM users WHERE id = ?", (session["user_id"],)
     ).fetchone()
+
+def make_code():
+    """Membuat kode verifikasi 6 digit (simulasi, tanpa server email)."""
+    return str(random.randint(100000, 999999))
 
 
 @profile_bp.route("/")
@@ -73,3 +79,60 @@ def edit_profile():
 
     conn.close()
     return render_template("profile/edit.html", form=dict(user))
+
+@profile_bp.route("/verify", methods=["GET", "POST"])
+@login_required
+def verify_email():
+    conn = get_db_connection()
+    user = get_current_user(conn)
+ 
+    if user["is_verified"]:
+        conn.close()
+        flash("Your email is already verified.", "info")
+        return redirect(url_for("profile.view_profile"))
+ 
+    # Akun lama (dibuat sebelum fitur ini) belum punya kode, jadi dibuatkan
+    if user["verification_code"] is None:
+        conn.execute(
+            "UPDATE users SET verification_code = ? WHERE id = ?",
+            (make_code(), user["id"]),
+        )
+        conn.commit()
+        user = get_current_user(conn)
+ 
+    if request.method == "POST":
+        code = request.form["code"].strip()
+        if code == user["verification_code"]:
+            conn.execute(
+                "UPDATE users SET is_verified = 1, verification_code = NULL "
+                "WHERE id = ?",
+                (user["id"],),
+            )
+            conn.commit()
+            conn.close()
+            flash("Email verified. Thank you!", "success")
+            return redirect(url_for("profile.view_profile"))
+ 
+        conn.close()
+        flash("Invalid verification code.", "danger")
+        return redirect(url_for("profile.verify_email"))
+ 
+    # Mode simulasi: kode juga dicetak di terminal seolah-olah "dikirim"
+    print("Verification code for", user["email"], "is", user["verification_code"])
+    conn.close()
+    return render_template("profile/verify.html", user=user)
+ 
+ 
+@profile_bp.route("/verify/resend", methods=["POST"])
+@login_required
+def resend_code():
+    conn = get_db_connection()
+    conn.execute(
+        "UPDATE users SET verification_code = ? WHERE id = ? AND is_verified = 0",
+        (make_code(), session["user_id"]),
+    )
+    conn.commit()
+    conn.close()
+    flash("A new verification code has been generated.", "info")
+    return redirect(url_for("profile.verify_email"))
+
