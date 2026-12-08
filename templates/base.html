@@ -24,6 +24,8 @@
                 {% if session.get('user_id') %}
                 <a class="nb-link {% if request.endpoint and request.endpoint.startswith('owner.') %}active{% endif %}"
                    href="{{ url_for('owner.my_books') }}">My Books</a>
+                <a class="nb-link {% if request.endpoint and request.endpoint.startswith('incoming.') %}active{% endif %}"
+   href="{{ url_for('incoming.list_requests') }}">Incoming</a>
                 {% endif %}
             </nav>
 
