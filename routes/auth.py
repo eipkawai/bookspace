@@ -1,3 +1,5 @@
+import random
+
 from flask import (Blueprint, flash, redirect, render_template, request,
                    session, url_for)
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -37,10 +39,11 @@ def register():
             if existing:
                 errors.append("Username or email is already registered.")
             else:
+                verification_code = str(random.randint(100000, 999999))
                 conn.execute(
-                    "INSERT INTO users (username, email, password_hash, full_name) "
-                    "VALUES (?, ?, ?, ?)",
-                    (username, email, generate_password_hash(password), full_name),
+                    "INSERT INTO users (username, email, password_hash, full_name, verification_code) "
+                    "VALUES (?, ?, ?, ?, ?)",
+                    (username, email, generate_password_hash(password), full_name, verification_code),
                 )
                 conn.commit()
             conn.close()
