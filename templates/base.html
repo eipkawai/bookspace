@@ -6,51 +6,89 @@
     <title>{% block title %}Bookspace{% endblock %}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=DM+Sans:wght@400;500;700&family=Space+Mono:wght@700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Space+Grotesk:wght@600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
 </head>
 <body class="d-flex flex-column min-vh-100">
+    {% set is_home_catalog = (request.endpoint == 'home') or (request.endpoint and request.endpoint.startswith('renter.')) %}
+    {% set is_my_shelf = request.endpoint and (
+        request.endpoint.startswith('my_requests.') or
+        request.endpoint.startswith('bookmarks.')
+    ) %}
+    {% set is_owner_dash = request.endpoint and (
+        request.endpoint.startswith('owner.') or
+        request.endpoint.startswith('incoming.')
+    ) %}
+
     <header class="nb-header">
         <div class="nb-bar">
-            <a class="nb-logo" href="{{ url_for('home') }}">Bookspace</a>
+            <!-- Brand Logo + Book Icon -->
+            <a class="nb-brand" href="{{ url_for('home') }}">
+                <span class="nb-brand-icon" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" fill="#FFFFFF"/>
+                        <path d="M8 2v20" stroke="#111111" stroke-width="2"/>
+                        <path d="M15 2v7.5l-2-1.6-2 1.6V2" fill="#FF8FB1" stroke="#111111" stroke-width="1.8"/>
+                    </svg>
+                </span>
+                <span class="nb-brand-text">Bookspace</span>
+            </a>
 
+            <!-- 4 Clean Navigation Items -->
             <nav class="nb-nav" aria-label="Navigasi utama">
-                <a class="nb-link {% if request.endpoint == 'home' %}active{% endif %}"
-                   href="{{ url_for('home') }}">Home</a>
-                <a class="nb-link {% if request.endpoint and request.endpoint.startswith('renter.') %}active{% endif %}"
-                   href="{{ url_for('renter.catalog') }}">Catalog</a>
+                <a class="nb-link {% if is_home_catalog %}active{% endif %}"
+                   href="{{ url_for('home') }}">Home &amp; Catalog</a>
+
                 {% if session.get('user_id') %}
-                <a class="nb-link {% if request.endpoint == 'owner.dashboard' %}active{% endif %}"
-                   href="{{ url_for('owner.dashboard') }}">Dashboard</a>
-                <a class="nb-link {% if request.endpoint and request.endpoint.startswith('owner.') %}active{% endif %}"
-                   href="{{ url_for('owner.my_books') }}">My Books</a>
-                <a class="nb-link {% if request.endpoint and request.endpoint.startswith('incoming.') %}active{% endif %}"
-                   href="{{ url_for('incoming.list_requests') }}">Incoming</a>
-                <a class="nb-link {% if request.endpoint and request.endpoint.startswith('my_requests.') %}active{% endif %}"
-                   href="{{ url_for('my_requests.list_requests') }}">My Requests</a>
+                <div class="dropdown">
+                    <button class="nb-link dropdown-toggle {% if is_my_shelf %}active{% endif %}"
+                            type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        My Shelf
+                    </button>
+                    <ul class="dropdown-menu nb-dropdown-menu">
+                        <li>
+                            <a class="nb-dropdown-item {% if request.endpoint and request.endpoint.startswith('my_requests.') %}active{% endif %}"
+                               href="{{ url_for('my_requests.list_requests') }}">My Requests</a>
+                        </li>
+                        <li>
+                            <a class="nb-dropdown-item {% if request.endpoint and request.endpoint.startswith('bookmarks.') %}active{% endif %}"
+                               href="{{ url_for('bookmarks.list_bookmarks') }}">Reading</a>
+                        </li>
+                    </ul>
+                </div>
+
+                <a class="nb-link {% if is_owner_dash %}active{% endif %}"
+                   href="{{ url_for('owner.dashboard') }}">Owner Dashboard</a>
+
                 <a class="nb-link {% if request.endpoint and request.endpoint.startswith('chat.') %}active{% endif %}"
                    href="{{ url_for('chat.conversations') }}">Messages</a>
-                <a class="nb-link {% if request.endpoint and request.endpoint.startswith('bookmarks.') %}active{% endif %}"
-                   href="{{ url_for('bookmarks.list_bookmarks') }}">Reading</a>
-
                 {% endif %}
             </nav>
 
-            <div class="nb-nav">
+            <!-- User Profile & Logout Pills -->
+            <div class="d-flex align-items-center gap-2">
                 {% if session.get('user_id') %}
-                <a class="btn btn-outline-primary btn-sm" href="{{ url_for('profile.view_profile') }}">
-                    <span class="nb-avatar">{{ session['username'][0]|upper }}</span>Profile
+                <a class="nb-user-pill" href="{{ url_for('profile.view_profile') }}">
+                    <span class="nb-avatar">{{ session['username'][0]|upper }}</span>
+                    <span>@{{ session['username'] }}</span>
                 </a>
-                <a class="btn btn-danger btn-sm" href="{{ url_for('auth.logout') }}">Logout</a>
+                <a class="nb-logout-btn" href="{{ url_for('auth.logout') }}">Logout</a>
                 {% else %}
-                <a class="btn btn-outline-primary btn-sm" href="{{ url_for('auth.login') }}">Sign In</a>
-                <a class="btn btn-primary btn-sm" href="{{ url_for('auth.register') }}">Sign Up</a>
+                <a class="nb-user-pill" href="{{ url_for('auth.login') }}">Sign In</a>
+                <a class="nb-signup-btn" href="{{ url_for('auth.register') }}">Sign Up</a>
                 {% endif %}
             </div>
         </div>
     </header>
+
+<div class="ticker-wrap">
+    <div class="ticker-track">
+        <span>★ FICTION &nbsp;&bull;&nbsp; NON-FICTION &nbsp;&bull;&nbsp; COMICS &nbsp;&bull;&nbsp; TEXTBOOKS &nbsp;&bull;&nbsp; OTHERS &nbsp;&bull;&nbsp; ★ FICTION &nbsp;&bull;&nbsp; NON-FICTION &nbsp;&bull;&nbsp; COMICS &nbsp;&bull;&nbsp; TEXTBOOKS &nbsp;&bull;&nbsp; OTHERS &nbsp;&bull;&nbsp; </span>
+        <span>★ FICTION &nbsp;&bull;&nbsp; NON-FICTION &nbsp;&bull;&nbsp; COMICS &nbsp;&bull;&nbsp; TEXTBOOKS &nbsp;&bull;&nbsp; OTHERS &nbsp;&bull;&nbsp; ★ FICTION &nbsp;&bull;&nbsp; NON-FICTION &nbsp;&bull;&nbsp; COMICS &nbsp;&bull;&nbsp; TEXTBOOKS &nbsp;&bull;&nbsp; OTHERS &nbsp;&bull;&nbsp; </span>
+    </div>
+</div>
 
     <main class="nb-main w-100 flex-grow-1">
         {% with messages = get_flashed_messages(with_categories=true) %}

@@ -3,71 +3,110 @@
 {% block title %}Book Catalog - Bookspace{% endblock %}
 
 {% block content %}
-<h2 class="mb-3">Book Catalog</h2>
+{% set palette = ['blue', 'green', 'pink', 'yellow'] %}
 
-<form method="get" class="row g-2 mb-4">
-    <div class="col-md-5">
-        <input class="form-control" type="text" name="q"
-               placeholder="Search by title or author" value="{{ keyword }}">
-    </div>
-    <div class="col-md-3">
-        <select class="form-select" name="category">
-            <option value="">All categories</option>
-            {% for c in categories %}
-            <option value="{{ c['category'] }}"
-                    {% if selected_category == c['category'] %}selected{% endif %}>
-                {{ c['category'] }}
-            </option>
-            {% endfor %}
-        </select>
-    </div>
-    <div class="col-md-2 d-flex align-items-center">
-        <div class="form-check">
-            <input class="form-check-input" type="checkbox" name="available"
-                   value="1" id="available" {% if only_available %}checked{% endif %}>
-            <label class="form-check-label" for="available">Ready to borrow only</label>
+<div class="page-header">
+    <h2>Book Catalog</h2>
+</div>
+
+<!-- Search & Availability Bar -->
+<form method="get" class="nb-box p-3 mb-3">
+    {% if selected_category %}
+    <input type="hidden" name="category" value="{{ selected_category }}">
+    {% endif %}
+    <div class="row g-2 align-items-center">
+        <div class="col-md-7">
+            <input class="form-control" type="text" name="q"
+                   placeholder="Search by title or author" value="{{ keyword }}">
         </div>
-    </div>
-    <div class="col-md-2 d-grid">
-        <button class="btn btn-primary" type="submit">Search</button>
+        <div class="col-md-3 d-flex align-items-center">
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="available"
+                       value="1" id="available" {% if only_available %}checked{% endif %}>
+                <label class="form-check-label fw-bold small" for="available">Ready to borrow only</label>
+            </div>
+        </div>
+        <div class="col-md-2 d-grid">
+            <button class="nb-btn w-100" style="background: var(--yellow);" type="submit">Search</button>
+        </div>
     </div>
 </form>
 
+<!-- Category Filter Pills -->
+<div class="d-flex flex-wrap gap-2 mb-4">
+    <a class="nb-btn nb-btn-sm {% if not selected_category %}is-active{% else %}bg-white{% endif %}"
+       href="{{ url_for('renter.catalog', q=keyword or None, available='1' if only_available else None) }}">
+        All Books
+    </a>
+    {% for c in categories %}
+    {% set is_active_cat = (selected_category == c['category']) %}
+    <a class="nb-btn nb-btn-sm {% if is_active_cat %}is-active{% else %}bg-white{% endif %}"
+       href="{{ url_for('renter.catalog', category=c['category'], q=keyword or None, available='1' if only_available else None) }}">
+        {{ c['category'] }}
+    </a>
+    {% endfor %}
+</div>
+
 {% if books %}
-<div class="row row-cols-1 row-cols-md-3 g-3">
+<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
     {% for book in books %}
     <div class="col">
-        <div class="card h-100">
-            <div class="card-body">
-                <h5 class="card-title">{{ book['title'] }}</h5>
-                <h6 class="card-subtitle mb-2 text-muted">{{ book['author'] }}</h6>
-                <p class="mb-1">
-                    <span class="badge bg-info text-dark">{{ book['category'] }}</span>
+        <div class="nb-box nb-card-hover h-100 p-3 d-flex flex-column justify-content-between">
+            <div>
+                <div class="book-cover-wrap cover-{{ palette[book['id'] % 4] }} mb-3">
+                    {% if session.get('user_id') %}
+                    <form method="post" action="{{ url_for('bookmarks.add_bookmark', book_id=book['id']) }}">
+                        <button type="submit" class="dog-ear-btn" title="Bookmark buku ini">☆</button>
+                    </form>
+                    {% else %}
+                    <a href="{{ url_for('auth.login') }}" class="dog-ear-btn" title="Sign in to bookmark">☆</a>
+                    {% endif %}
+
+                    <div class="pe-4">
+                        <span class="nb-tag tag-white" style="font-size: 0.7rem;">{{ book['category'] }}</span>
+                    </div>
+
+                    <div class="my-auto">
+                        <div class="font-display fw-bold fs-5 lh-sm">{{ book['title'] }}</div>
+                        {% if book['author'] %}
+                        <div class="small fw-bold opacity-75 mt-1">{{ book['author'] }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="d-flex align-items-center justify-content-between gap-2">
+                        <span class="cover-owner-pill">@{{ book['owner_name'] }}</span>
+                        <span class="price-sticker">
+                            {% if book['price_per_week'] == 0 %}FREE{% else %}Rp {{ '{:,}'.format(book['price_per_week']).replace(',', '.') }}/wk{% endif %}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="nb-card-meta">
+                    <span class="nb-condition-tag">{{ book['condition'] or 'Good' }}</span>
                     {% if book['status'] == 'available' %}
-                        <span class="badge bg-success">Ready to borrow</span>
+                        <span class="nb-tag tag-green" style="font-size: 0.68rem;">Ready</span>
                     {% else %}
-                        <span class="badge bg-secondary">Currently borrowed</span>
+                        <span class="nb-tag tag-pink" style="font-size: 0.68rem;">Borrowed</span>
                     {% endif %}
-                </p>
-                <p class="mb-1">Condition: {{ book['condition'] }}</p>
-                <p class="mb-1">
-                    {% if book['price_per_week'] == 0 %}
-                        Free
-                    {% else %}
-                        Rp {{ '{:,}'.format(book['price_per_week']).replace(',', '.') }} / week
-                    {% endif %}
-                </p>
-                <p class="text-muted small mb-0">Shared by: {{ book['owner_name'] }}</p>
+                </div>
+
+                {% if book['description'] %}
+                <p class="nb-desc-clamp mb-3">{{ book['description'] }}</p>
+                {% endif %}
             </div>
-            <div class="card-footer">
-                <a class="btn btn-sm btn-outline-primary"
-                   href="{{ url_for('renter.book_detail', book_id=book['id']) }}">Take a closer look</a>
-            </div>
+
+            <a class="nb-btn nb-btn-sm bg-white w-100 justify-content-between"
+               href="{{ url_for('renter.book_detail', book_id=book['id']) }}">
+                <span>Take a closer look</span>
+                <span>&rarr;</span>
+            </a>
         </div>
     </div>
     {% endfor %}
 </div>
 {% else %}
-<p class="text-muted">No books match your search.</p>
+<div class="nb-box p-4 text-center">
+    <p class="text-muted mb-0">No books match your search.</p>
+</div>
 {% endif %}
 {% endblock %}

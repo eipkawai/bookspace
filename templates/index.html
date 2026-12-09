@@ -1,100 +1,147 @@
 {% extends "base.html" %}
 
 {% block content %}
-{% set palette = ['pink', 'green', 'yellow', 'blue'] %}
+{% set palette = ['blue', 'green', 'pink', 'yellow'] %}
 
-<div class="row g-4 mb-5">
-    <section class="col-lg-8">
-        <div class="card h-100">
-            <div class="card-body p-4 p-lg-5 d-flex flex-column gap-4">
-                <div><span class="tag tag-green">Hey there, book lover!</span></div>
-                <h1 class="display-title mb-0">Every book deserves another reader.</h1>
-                <p class="text-muted mb-0">
-                    Whether you're here to find your next favorite read or share a book you've loved, you're in the right place. Let's make reading a little more connected.
-                </p>
-                <form method="get" action="{{ url_for('renter.catalog') }}"
-                      class="d-flex flex-wrap align-items-end gap-3">
-                    <div class="flex-grow-1">
-                        <label class="form-label" for="q">Quick Book Search</label>
-                        <input class="form-control" type="search" id="q" name="q"
-                               placeholder="Enter a title or author...">
+<div class="nb-box p-4 p-md-5 mb-5" style="background: #FFFDF9;">
+    <div class="row g-4 align-items-center">
+        <div class="col-lg-7 d-flex flex-column gap-3">
+            <div><span class="nb-tag" style="background: #FFD93D;">Hey there, book lover!</span></div>
+            <h1 class="display-5 fw-bold mb-0 lh-sm">
+                Every book deserves <span class="hero-highlight">another reader.</span>
+            </h1>
+            <p class="text-muted mb-1">
+                Whether you're here to find your next favorite read or share a book you've loved, you're in the right place. Let's make reading a little more connected.
+            </p>
+            <form method="get" action="{{ url_for('renter.catalog') }}"
+                  class="d-flex flex-wrap align-items-end gap-2 pt-1">
+                <div class="flex-grow-1">
+                    <label class="form-label" for="q">Quick Book Search</label>
+                    <input class="form-control" type="search" id="q" name="q"
+                           placeholder="Enter a title or author...">
+                </div>
+                <button class="btn btn-primary" type="submit">Search Books</button>
+                {% if session.get('user_id') %}
+                    <a class="btn btn-outline-primary" href="{{ url_for('owner.add_book') }}">Add a book</a>
+                {% else %}
+                    <a class="btn btn-outline-primary" href="{{ url_for('auth.register') }}">Add a book</a>
+                {% endif %}
+            </form>
+        </div>
+
+        <div class="col-lg-5">
+            {% if stats %}
+            <div class="stats-panel">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <span class="font-mono-nb text-uppercase fw-bold" style="font-size: 0.72rem;">Your Activity</span>
+                    <span class="nb-tag tag-white">Active</span>
+                </div>
+                <div class="row g-2">
+                    <div class="col-6">
+                        <div class="stat-tile">
+                            <div class="small text-muted fw-bold">Currently borrowed</div>
+                            <div class="stat-number mt-1">{{ stats['active_loans'] }}</div>
+                        </div>
                     </div>
-                    <button class="btn btn-primary" type="submit">Search Books</button>
-                    {% if session.get('user_id') %}
-                        <a class="btn btn-outline-primary" href="{{ url_for('owner.add_book') }}">Add a book</a>
-                    {% else %}
-                        <a class="btn btn-outline-primary" href="{{ url_for('auth.register') }}">Add a book</a>
-                    {% endif %}
-                </form>
+                    <div class="col-6">
+                        <div class="stat-tile">
+                            <div class="small text-muted fw-bold">Waiting for you</div>
+                            <div class="stat-number mt-1">{{ stats['pending_requests'] }}</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="stat-tile">
+                            <div class="small text-muted fw-bold">On your bookshelf</div>
+                            <div class="stat-number mt-1">{{ stats['my_books'] }}</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="stat-tile">
+                            <div class="small text-muted fw-bold">Books shared</div>
+                            <div class="stat-number mt-1">{{ stats['completed'] }}</div>
+                        </div>
+                    </div>
+                </div>
             </div>
+            {% else %}
+            <div class="stats-panel">
+                <h4 class="mb-3">A little guide to get started ✨</h4>
+                <div class="d-flex flex-column gap-2">
+                    <div class="stat-tile"><span class="tag tag-yellow me-2">1</span><strong>Find your next read</strong></div>
+                    <div class="stat-tile"><span class="tag tag-pink me-2">2</span><strong>Send a little request</strong></div>
+                    <div class="stat-tile"><span class="tag tag-green me-2">3</span><strong>Read, return & share</strong></div>
+                </div>
+            </div>
+            {% endif %}
         </div>
-    </section>
-
-    <aside class="col-lg-4">
-        {% if stats %}
-        <div class="row g-3 h-100">
-            <div class="col-6"><div class="card h-100"><div class="card-body">
-                <div class="text-muted fw-bold small">Currently borrowed</div>
-                <div class="stat-number mt-2">{{ stats['active_loans'] }}</div>
-            </div></div></div>
-            <div class="col-6"><div class="card h-100"><div class="card-body">
-                <div class="text-muted fw-bold small">Waiting for you</div>
-                <div class="stat-number mt-2">{{ stats['pending_requests'] }}</div>
-            </div></div></div>
-            <div class="col-6"><div class="card h-100"><div class="card-body">
-                <div class="text-muted fw-bold small">On your bookshelf</div>
-                <div class="stat-number mt-2">{{ stats['my_books'] }}</div>
-            </div></div></div>
-            <div class="col-6"><div class="card h-100"><div class="card-body">
-                <div class="text-muted fw-bold small">Books shared</div>
-                <div class="stat-number mt-2">{{ stats['completed'] }}</div>
-            </div></div></div>
-        </div>
-        {% else %}
-        <div class="card h-100"><div class="card-body p-4">
-            <h4 class="mb-3">A little guide to get started ✨</h4>
-            <p class="mb-2"><span class="tag tag-yellow me-2">1</span>Find your next read</p>
-            <p class="mb-2"><span class="tag tag-pink me-2">2</span>Send a little request</p>
-            <p class="mb-0"><span class="tag tag-blue me-2">3</span>Read, return & share</p>
-        </div></div>
-        {% endif %}
-    </aside>
+    </div>
 </div>
 
 <div class="page-header">
     <h2>Fresh from the bookshelf ✨</h2>
-    <a class="btn btn-outline-primary btn-sm" href="{{ url_for('renter.catalog') }}">Explore all</a>
+    <a class="nb-btn nb-btn-sm" style="background: var(--yellow);" href="{{ url_for('renter.catalog') }}">
+        <span>Explore all</span>
+        <span>&rarr;</span>
+    </a>
 </div>
 
 {% if latest_books %}
-<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
+<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
     {% for book in latest_books %}
     <div class="col">
-        <div class="card h-100">
-            <div class="card-body d-flex flex-column gap-3">
-                <div class="cover cover-{{ palette[book['id'] % 4] }}">{{ book['title'][0]|upper }}</div>
-                <div class="d-flex justify-content-between align-items-center">
-                    <span class="tag tag-green">Ready to borrow</span>
-                    <span class="text-muted small">{{ book['category'] }}</span>
+        <div class="nb-box nb-card-hover h-100 p-3 d-flex flex-column justify-content-between">
+            <div>
+                <div class="book-cover-wrap cover-{{ palette[book['id'] % 4] }} mb-3">
+                    {% if session.get('user_id') %}
+                    <form method="post" action="{{ url_for('bookmarks.add_bookmark', book_id=book['id']) }}">
+                        <button type="submit" class="dog-ear-btn" title="Bookmark buku ini">☆</button>
+                    </form>
+                    {% else %}
+                    <a href="{{ url_for('auth.login') }}" class="dog-ear-btn" title="Sign in to bookmark">☆</a>
+                    {% endif %}
+
+                    <div class="pe-4">
+                        <span class="nb-tag tag-white" style="font-size: 0.7rem;">{{ book['category'] }}</span>
+                    </div>
+
+                    <div class="my-auto">
+                        <div class="font-display fw-bold fs-5 lh-sm">{{ book['title'] }}</div>
+                        {% if book['author'] %}
+                        <div class="small fw-bold opacity-75 mt-1">{{ book['author'] }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="d-flex align-items-center justify-content-between gap-2">
+                        <span class="cover-owner-pill">@{{ book['owner_name'] }}</span>
+                        <span class="price-sticker">
+                            {% if book['price_per_week'] == 0 %}FREE{% else %}Rp {{ '{:,}'.format(book['price_per_week']).replace(',', '.') }}/wk{% endif %}
+                        </span>
+                    </div>
                 </div>
-                <div>
-                    <h5 class="mb-1">{{ book['title'] }}</h5>
-                    <div class="text-muted small">Shared by: {{ book['owner_name'] }}</div>
+
+                <div class="nb-card-meta">
+                    <span class="nb-condition-tag">{{ book['condition'] or 'Good' }}</span>
+                    <span class="nb-tag tag-green" style="font-size: 0.68rem;">Ready</span>
                 </div>
-                <div class="price">
-                    {% if book['price_per_week'] == 0 %}Free{% else %}Rp {{ '{:,}'.format(book['price_per_week']).replace(',', '.') }} / week{% endif %}
-                </div>
-                <a class="btn btn-primary mt-auto"
-                   href="{{ url_for('renter.book_detail', book_id=book['id']) }}">Take a closer look</a>
+
+                {% if book['description'] %}
+                <p class="nb-desc-clamp mb-3">{{ book['description'] }}</p>
+                {% endif %}
             </div>
+
+            <a class="nb-btn nb-btn-sm bg-white w-100 justify-content-between"
+               href="{{ url_for('renter.book_detail', book_id=book['id']) }}">
+                <span>Take a closer look</span>
+                <span>&rarr;</span>
+            </a>
         </div>
     </div>
     {% endfor %}
 </div>
 {% else %}
-<div class="card"><div class="card-body p-4 text-center">
+<div class="nb-box p-4 text-center">
     <h5>Nothing on the shelf yet! 📚</h5>
     <p class="text-muted mb-0">Be the first to add a book.</p>
-</div></div>
+</div>
 {% endif %}
 {% endblock %}
