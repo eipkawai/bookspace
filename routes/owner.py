@@ -158,3 +158,65 @@ def delete_book(book_id):
     conn.close()
     flash("Book deleted successfully.", "success")
     return redirect(url_for("owner.my_books"))
+
+@owner_bp.route("/dashboard")
+@login_required
+def dashboard():
+    conn = get_db_connection()
+    user_id = session["user_id"]
+
+    stats = {
+        "total_books": conn.execute(
+            "SELECT COUNT(*) FROM books WHERE owner_id = ?", (user_id,)
+        ).fetchone()[0],
+        "available_books": conn.execute(
+            "SELECT COUNT(*) FROM books WHERE owner_id = ? AND status = 'available'",
+            (user_id,),
+        ).fetchone()[0],
+        "borrowed_books": conn.execute(
+            "SELECT COUNT(*) FROM books WHERE owner_id = ? AND status = 'borrowed'",
+            (user_id,),
+        ).fetchone()[0],
+        "pending_requests": conn.execute(
+            "SELECT COUNT(*) FROM transactions WHERE owner_id = ? AND status = 'pending'",
+            (user_id,),
+        ).fetchone()[0],
+        "ongoing_loans": conn.execute(
+            "SELECT COUNT(*) FROM transactions WHERE owner_id = ? AND status = 'ongoing'",
+            (user_id,),
+        ).fetchone()[0],
+        "completed_loans": conn.execute(
+            "SELECT COUNT(*) FROM transactions WHERE owner_id = ? AND status = 'completed'",
+            (user_id,),
+        ).fetchone()[0],
+        "total_earnings": conn.execute(
+            "SELECT COALESCE(SUM(total_price), 0) FROM transactions "
+            "WHERE owner_id = ? AND status = 'completed'",
+            (user_id,),
+        ).fetchone()[0],
+    }
+
+    active_loans = conn.execute(
+        "SELECT t.*, b.title AS book_title, u.username AS borrower_name, "
+        "(SELECT p.status FROM payments p WHERE p.transaction_id = t.id "
+        " ORDER BY p.id DESC LIMIT 1) AS payment_status "
+        "FROM transactions t "
+        "JOIN books b ON t.book_id = b.id "
+        "JOIN users u ON t.borrower_id = u.id "
+        "WHERE t.owner_id = ? AND t.status IN ('approved', 'ongoing') "
+        "ORDER BY t.created_at DESC",
+        (user_id,),
+    ).fetchall()
+
+    books = conn.execute(
+        "SELECT * FROM books WHERE owner_id = ? ORDER BY created_at DESC LIMIT 5",
+        (user_id,),
+    ).fetchall()
+
+    conn.close()
+    return render_template(
+        "owner/dashboard.html",
+        stats=stats,
+        active_loans=active_loans,
+        books=books,
+    )

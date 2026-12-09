@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% block title %}Owner Dashboard - Bookspace{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Owner Dashboard</h2>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-primary" href="{{ url_for('incoming.list_requests') }}">
+            Incoming Requests ({{ stats['pending_requests'] }})
+        </a>
+        <a class="btn btn-primary" href="{{ url_for('owner.add_book') }}">+ Add Book</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="text-muted small">My Books</div>
+                <h3 class="mb-1">{{ stats['total_books'] }}</h3>
+                <div class="small">
+                    <span class="tag tag-green">{{ stats['available_books'] }} ready</span>
+                    <span class="tag tag-blue">{{ stats['borrowed_books'] }} borrowed</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="text-muted small">Pending Requests</div>
+                <h3 class="mb-1">{{ stats['pending_requests'] }}</h3>
+                <a class="small" href="{{ url_for('incoming.list_requests') }}">Review requests &rarr;</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="text-muted small">Active Loans</div>
+                <h3 class="mb-1">{{ stats['ongoing_loans'] }}</h3>
+                <div class="text-muted small">{{ stats['completed_loans'] }} completed</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="text-muted small">Completed Earnings</div>
+                <h3 class="mb-1">Rp {{ '{:,}'.format(stats['total_earnings']).replace(',', '.') }}</h3>
+                <div class="text-muted small">From finished rentals</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body p-4">
+        <h5 class="mb-3">Active Loans & Handover</h5>
+        {% if active_loans %}
+        <div class="table-responsive">
+            <table class="table table-striped align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Book</th>
+                        <th>Borrower</th>
+                        <th>Duration</th>
+                        <th>Total</th>
+                        <th>Payment</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for t in active_loans %}
+                    <tr>
+                        <td>{{ t['book_title'] }}</td>
+                        <td>@{{ t['borrower_name'] }}</td>
+                        <td>{{ t['duration_weeks'] }} week{% if t['duration_weeks'] > 1 %}s{% endif %}</td>
+                        <td>{% if t['total_price'] == 0 %}Free{% else %}Rp {{ '{:,}'.format(t['total_price']).replace(',', '.') }}{% endif %}</td>
+                        <td>
+                            {% if t['total_price'] == 0 %}
+                                <span class="tag tag-green">Free</span>
+                            {% elif t['payment_status'] == 'paid' %}
+                                <span class="tag tag-green">Paid</span>
+                            {% else %}
+                                <span class="tag tag-yellow">Unpaid</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="tag tag-{{ 'green' if t['status'] == 'approved' else 'blue' }}">
+                                {{ t['status']|capitalize }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="d-flex flex-wrap gap-1">
+                                {% if t['status'] == 'approved' %}
+                                <form method="post" action="{{ url_for('incoming.confirm_handover', transaction_id=t['id']) }}">
+                                    <button class="btn btn-sm btn-primary" type="submit">Confirm Handover</button>
+                                </form>
+                                {% elif t['status'] == 'ongoing' %}
+                                <form method="post" action="{{ url_for('incoming.confirm_return', transaction_id=t['id']) }}">
+                                    <button class="btn btn-sm btn-success" type="submit">Confirm Return</button>
+                                </form>
+                                {% endif %}
+                                <a class="btn btn-sm btn-outline-primary"
+                                   href="{{ url_for('chat.room', transaction_id=t['id']) }}">Chat</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted mb-0">No active or awaiting-handover loans right now.</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="mb-0">My Books Overview</h5>
+            <a class="btn btn-sm btn-outline-primary" href="{{ url_for('owner.my_books') }}">Manage All Books</a>
+        </div>
+        {% if books %}
+        <div class="table-responsive">
+            <table class="table table-striped align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Category</th>
+                        <th>Price / Week</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for b in books %}
+                    <tr>
+                        <td>{{ b['title'] }}</td>
+                        <td>{{ b['category'] }}</td>
+                        <td>{% if b['price_per_week'] == 0 %}Free{% else %}Rp {{ '{:,}'.format(b['price_per_week']).replace(',', '.') }}{% endif %}</td>
+                        <td>
+                            {% if b['status'] == 'available' %}
+                                <span class="badge bg-success">Ready to borrow</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Currently borrowed</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted mb-0">You haven't listed any books yet.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
