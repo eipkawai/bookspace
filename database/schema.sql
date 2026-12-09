@@ -95,3 +95,19 @@ CREATE TABLE IF NOT EXISTS reviews (
     FOREIGN KEY (reviewer_id)    REFERENCES users (id),
     FOREIGN KEY (reviewee_id)    REFERENCES users (id)
 );
+
+CREATE TABLE IF NOT EXISTS bookmarks (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    book_id INTEGER NOT NULL,
+    transaction_id INTEGER,
+    current_page INTEGER NOT NULL DEFAULT 0,
+    status TEXT NOT NULL DEFAULT 'reading',
+    rating INTEGER CHECK(rating BETWEEN 1 AND 5),
+    review TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id),
+    FOREIGN KEY (book_id) REFERENCES books(id),
+    FOREIGN KEY (transaction_id) REFERENCES transactions(id)
+);
