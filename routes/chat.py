@@ -4,8 +4,7 @@ from database.db import get_db_connection
 from helpers import login_required
 
 chat_bp = Blueprint("chat", __name__, url_prefix="/chat")
-CHAT_STATUSES = {"approved", "ongoing", "returned", "completed"}
-
+CHAT_STATUSES = {"pending", "approved", "ongoing", "returned", "completed"}
 
 def get_participant_transaction(conn, transaction_id):
     return conn.execute(
@@ -41,7 +40,7 @@ def conversations():
            JOIN users borrower ON borrower.id = t.borrower_id
            JOIN users owner ON owner.id = t.owner_id
            WHERE (t.borrower_id = ? OR t.owner_id = ?)
-             AND t.status IN ('approved', 'ongoing', 'returned', 'completed')
+             AND t.status IN ('pending', 'approved', 'ongoing', 'returned', 'completed')
            ORDER BY COALESCE(last_message_at, t.created_at) DESC""",
         (session["user_id"], session["user_id"], session["user_id"]),
     ).fetchall()

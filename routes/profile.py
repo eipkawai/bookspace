@@ -29,6 +29,19 @@ def view_profile():
         "SELECT COUNT(*) AS total FROM books WHERE owner_id = ?",
         (session["user_id"],),
     ).fetchone()["total"]
+    rating = conn.execute(
+        "SELECT COUNT(*) AS total, AVG(rating) AS average "
+        "FROM reviews WHERE reviewee_id = ?",
+        (session["user_id"],),
+    ).fetchone()
+    received = conn.execute(
+        "SELECT reviews.rating, reviews.comment, reviews.created_at, "
+        "users.username AS reviewer_name "
+        "FROM reviews JOIN users ON reviews.reviewer_id = users.id "
+        "WHERE reviews.reviewee_id = ? "
+        "ORDER BY reviews.created_at DESC LIMIT 10",
+        (session["user_id"],),
+    ).fetchall()
     conn.close()
 
     if user is None:
@@ -36,7 +49,7 @@ def view_profile():
         flash("Account not found. Please sign in again.", "warning")
         return redirect(url_for("auth.login"))
 
-    return render_template("profile/view.html", user=user, book_count=book_count)
+    return render_template("profile/view.html", user=user, book_count=book_count, rating=rating, received=received)
 
 
 @profile_bp.route("/edit", methods=["GET", "POST"])

@@ -30,6 +30,8 @@
                    href="{{ url_for('my_requests.list_requests') }}">My Requests</a>
                 <a class="nb-link {% if request.endpoint and request.endpoint.startswith('chat.') %}active{% endif %}"
                    href="{{ url_for('chat.conversations') }}">Messages</a>
+                <a class="nb-link {% if request.endpoint and request.endpoint.startswith('bookmarks.') %}active{% endif %}"
+                   href="{{ url_for('bookmarks.list_bookmarks') }}">Reading</a>
 
                 {% endif %}
             </nav>
