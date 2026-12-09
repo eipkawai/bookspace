@@ -39,16 +39,38 @@
                 </td>
                 <td><span class="tag tag-{{ status_colors[t['status']] }}">{{ t['status']|capitalize }}</span></td>
                 <td>{{ t['created_at'][:10] }}</td>
-                <td class="text-nowrap">
-                    {% if t['status'] in ['pending', 'approved'] %}
-                    <form method="post" action="{{ url_for('my_requests.cancel', transaction_id=t['id']) }}"
-                          onsubmit="return confirm('Cancel this request?');">
-                        <button class="btn btn-sm btn-danger" type="submit">Cancel</button>
-                    </form>
-                    {% else %}
-                    <span class="text-muted">-</span>
-                    {% endif %}
-                </td>
+                <td>
+    <div class="d-flex flex-wrap gap-1">
+        {# Tombol Cancel tetap ada untuk status pending & approved #}
+        {% if t['status'] in ['pending', 'approved'] %}
+        <form method="post"
+              action="{{ url_for('my_requests.cancel', transaction_id=t['id']) }}"
+              onsubmit="return confirm('Cancel this borrow request?');">
+            <button class="btn btn-sm btn-danger" type="submit">Cancel</button>
+        </form>
+        {% endif %}
+
+        {# Tombol Chat terbuka untuk semua status selain rejected & cancelled #}
+        {% if t['status'] not in ['rejected', 'cancelled'] %}
+        <a class="btn btn-sm btn-outline-primary"
+           href="{{ url_for('chat.room', transaction_id=t['id']) }}">Chat</a>
+        {% endif %}
+
+        {# Tombol Bookmark muncul saat buku sedang dipinjam atau sudah selesai #}
+        {% if t['status'] in ['ongoing', 'completed'] %}
+        <form method="post"
+              action="{{ url_for('bookmarks.add_bookmark', book_id=t['book_id']) }}">
+            <button class="btn btn-sm btn-warning" type="submit">Bookmark</button>
+        </form>
+        {% endif %}
+
+        {# Tombol Review Owner muncul setelah pengembalian selesai (completed) #}
+        {% if t['status'] == 'completed' %}
+        <a class="btn btn-sm btn-success"
+           href="{{ url_for('reviews.transaction_review', transaction_id=t['id']) }}">Review Owner</a>
+        {% endif %}
+    </div>
+</td>
             </tr>
             {% endfor %}
         </tbody>
