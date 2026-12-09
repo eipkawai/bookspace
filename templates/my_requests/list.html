@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+﻿{% extends "base.html" %}
 
 {% block title %}My Requests - Bookspace{% endblock %}
 
@@ -57,12 +57,12 @@
         {% endif %}
 
         {# Tombol Bookmark muncul saat buku sedang dipinjam atau sudah selesai #}
-        {% if t['status'] in ['ongoing', 'completed'] %}
+        {# {% if t['status'] in ['ongoing', 'completed'] %}
         <form method="post"
               action="{{ url_for('bookmarks.add_bookmark', book_id=t['book_id']) }}">
             <button class="btn btn-sm btn-warning" type="submit">Bookmark</button>
         </form>
-        {% endif %}
+        {% endif %} #}
 
         {# Tombol Review Owner muncul setelah pengembalian selesai (completed) #}
         {% if t['status'] == 'completed' %}

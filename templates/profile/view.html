@@ -43,17 +43,44 @@
             {% endif %}
           </dd>
 
-          <dt class="col-sm-4 text-muted fw-normal">City</dt>
-          <dd class="col-sm-8">{{ user['city'] or '-' }}</dd>
-
-          <dt class="col-sm-4 text-muted fw-normal">Member since</dt>
-          <dd class="col-sm-8">{{ user['created_at'][:10] }}</dd>
-
-          <dt class="col-sm-4 text-muted fw-normal">Books</dt>
+<dt class="col-sm-4 text-muted fw-normal">Books</dt>
           <dd class="col-sm-8 mb-0">{{ book_count }}</dd>
         </dl>
       </div>
     </div>
+
+    {# --- TAMBAHKAN BLOK REVIEWS DI SINI --- #}
+    <div class="card mt-3">
+      <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="mb-0">Reviews ({{ reviews|length }})</h5>
+          {% if avg_rating %}
+            <span class="tag tag-yellow">★ {{ avg_rating }} / 5</span>
+          {% endif %}
+        </div>
+
+        {% if reviews %}
+          {% for r in reviews %}
+            <div class="{% if not loop.last %}border-bottom pb-3 mb-3{% endif %}">
+              <div class="d-flex justify-content-between">
+                <strong>{{ r['reviewer_name'] }}</strong>
+                <span class="fw-bold">★ {{ r['rating'] }}/5</span>
+              </div>
+              {% if r['book_title'] %}
+                <small class="text-muted">Book: {{ r['book_title'] }}</small>
+              {% endif %}
+              {% if r['comment'] %}
+                <p class="mb-0 mt-1">{{ r['comment'] }}</p>
+              {% endif %}
+            </div>
+          {% endfor %}
+        {% else %}
+          <p class="text-muted mb-0">No reviews yet.</p>
+        {% endif %}
+      </div>
+    </div>
+    {# --- BATAS AKHIR BLOK REVIEWS --- #}
+
   </div>
 </div>
 {% endblock %}
