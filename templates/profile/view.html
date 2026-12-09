@@ -70,25 +70,25 @@
       </div>
     </div>
 
-    {# --- TAMBAHKAN BLOK REVIEWS DI SINI --- #}
+{# --- TAMBAHKAN BLOK REVIEWS DI SINI --- #}
     <div class="card mt-3">
       <div class="card-body p-4">
         <div class="d-flex justify-content-between align-items-center mb-3">
-          <h5 class="mb-0">Reviews ({{ reviews|length }})</h5>
-          {% if avg_rating %}
-            <span class="tag tag-yellow">★ {{ avg_rating }} / 5</span>
+          <h5 class="mb-0">Reviews ({{ rating['total'] or 0 }})</h5>
+          {% if rating['average'] %}
+            <span class="tag tag-yellow">★ {{ "%.1f"|format(rating['average']) }} / 5</span>
           {% endif %}
         </div>
 
-        {% if reviews %}
-          {% for r in reviews %}
+        {% if received %}
+          {% for r in received %}
             <div class="{% if not loop.last %}border-bottom pb-3 mb-3{% endif %}">
               <div class="d-flex justify-content-between">
-                <strong>{{ r['reviewer_name'] }}</strong>
+                <strong>@{{ r['reviewer_name'] }}</strong>
                 <span class="fw-bold">★ {{ r['rating'] }}/5</span>
               </div>
-              {% if r['book_title'] %}
-                <small class="text-muted">Book: {{ r['book_title'] }}</small>
+              {% if r['created_at'] %}
+                <small class="text-muted">{{ r['created_at'][:10] }}</small>
               {% endif %}
               {% if r['comment'] %}
                 <p class="mb-0 mt-1">{{ r['comment'] }}</p>
