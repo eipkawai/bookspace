@@ -6,7 +6,7 @@ from helpers import login_required
 
 owner_bp = Blueprint("owner", __name__, url_prefix="/owner")
 
-CATEGORIES = ["Fiction", "Non-Fiction", "Academic", "Comics", "Science", "Others"]
+CATEGORIES = ["Fiction", "Non-Fiction", "Comics", "Textbooks", "Others"]
 CONDITIONS = ["New", "Good", "Fair"]
 
 # Harga sewa per minggu ditentukan sistem. Pemilik hanya memilih dari daftar ini.

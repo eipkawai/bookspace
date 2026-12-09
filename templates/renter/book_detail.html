@@ -3,71 +3,97 @@
 {% block title %}{{ book['title'] }} - Bookspace{% endblock %}
 
 {% block content %}
-{% set palette = ['pink', 'green', 'yellow', 'blue'] %}
+{% set palette = ['blue', 'green', 'pink', 'yellow'] %}
 
-<a class="btn btn-link ps-0 mb-3" href="{{ url_for('renter.catalog') }}">&larr; Back to Catalog</a>
+<a class="nb-btn nb-btn-sm bg-white mb-3" href="{{ url_for('renter.catalog') }}">&larr; Back to Catalog</a>
 
 <div class="row g-4">
-    <div class="col-md-4">
-        <div class="card">
-            <div class="card-body d-flex flex-column gap-3">
-                <div class="cover cover-{{ palette[book['id'] % 4] }}">{{ book['title'][0]|upper }}</div>
-                <div>
-                    <div class="text-muted small">Rental Price</div>
-                    <div class="price fs-4">
-                        {% if book['price_per_week'] == 0 %}Free{% else %}Rp {{ '{:,}'.format(book['price_per_week']).replace(',', '.') }} / week{% endif %}
-                    </div>
+    <div class="col-md-5 col-lg-4">
+        <div class="nb-box p-4 h-100 d-flex flex-column gap-3">
+            <div class="book-cover-wrap book-cover-lg cover-{{ palette[book['id'] % 4] }}">
+                {% if session.get('user_id') %}
+                <form method="post" action="{{ url_for('bookmarks.add_bookmark', book_id=book['id']) }}">
+                    <button type="submit" class="dog-ear-btn" title="Add to Reading">☆</button>
+                </form>
+                {% endif %}
+
+                <div class="pe-4">
+                    <span class="nb-tag tag-white">{{ book['category'] }}</span>
+                </div>
+
+                <div class="my-auto">
+                    <div class="font-display fw-bold fs-4 lh-sm">{{ book['title'] }}</div>
+                    <div class="small fw-bold opacity-75 mt-1">{{ book['author'] }}</div>
+                </div>
+
+                <div class="d-flex align-items-center justify-content-between">
+                    <span class="font-mono-nb fw-bold small">{{ book['condition'] }}</span>
+                    <span class="price-sticker">
+                        {% if book['price_per_week'] == 0 %}FREE{% else %}Rp {{ '{:,}'.format(book['price_per_week']).replace(',', '.') }}/wk{% endif %}
+                    </span>
+                </div>
+            </div>
+
+            <div class="stat-tile mt-auto">
+                <div class="small text-muted fw-bold">Rental Price</div>
+                <div class="font-mono-nb fw-bold fs-5">
+                    {% if book['price_per_week'] == 0 %}Free{% else %}Rp {{ '{:,}'.format(book['price_per_week']).replace(',', '.') }} / week{% endif %}
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="col-md-8">
-        <div class="card">
-            <div class="card-body p-4">
-                <h2 class="mb-1">{{ book['title'] }}</h2>
-                <p class="text-muted mb-3">{{ book['author'] }}</p>
-
-                <div class="d-flex flex-wrap gap-2 mb-3">
-                    <span class="tag tag-blue">{{ book['category'] }}</span>
+    <div class="col-md-7 col-lg-8">
+        <div class="nb-box p-4 h-100 d-flex flex-column gap-3">
+            <div>
+                <div class="d-flex flex-wrap gap-2 mb-2">
+                    <span class="nb-tag tag-yellow">{{ book['category'] }}</span>
                     {% if book['status'] == 'available' %}
-                        <span class="tag tag-green">Ready to borrow</span>
+                        <span class="nb-tag tag-green">Ready to borrow</span>
                     {% else %}
-                        <span class="tag tag-pink">Currently borrowed</span>
+                        <span class="nb-tag tag-pink">Currently borrowed</span>
                     {% endif %}
                 </div>
+                <h2 class="mb-1">{{ book['title'] }}</h2>
+                <p class="text-muted fw-bold mb-0">{{ book['author'] }}</p>
+            </div>
 
-                <dl class="row mb-3">
-                    <dt class="col-sm-3 text-muted fw-normal">Condition</dt>
-                    <dd class="col-sm-9">{{ book['condition'] }}</dd>
-                    <dt class="col-sm-3 text-muted fw-normal">Shared by</dt>
-                    <dd class="col-sm-9">
+            <div class="p-3 rounded-3" style="background: var(--bg-paper); border: 2px solid var(--ink);">
+                <dl class="row mb-0 small">
+                    <dt class="col-sm-3 text-muted fw-bold">Condition</dt>
+                    <dd class="col-sm-9 mb-2 fw-bold">{{ book['condition'] }}</dd>
+                    <dt class="col-sm-3 text-muted fw-bold mb-0">Shared by</dt>
+                    <dd class="col-sm-9 mb-0 fw-bold">
                         {{ book['owner_name'] }}{% if book['owner_city'] %} ({{ book['owner_city'] }}){% endif %}
                     </dd>
                 </dl>
+            </div>
 
-                <h5>Description</h5>
-                <p>{{ book['description'] or 'No description yet.' }}</p>
+            <div>
+                <h5 class="mb-2">Description</h5>
+                <p class="text-muted mb-0">{{ book['description'] or 'No description yet.' }}</p>
+            </div>
 
-                <div class="d-flex flex-wrap gap-2 pt-2">
-                    {% if not session.get('user_id') %}
-                        <a class="btn btn-primary btn-lg" href="{{ url_for('auth.login') }}">Sign in to borrow</a>
-                    {% elif session['user_id'] == book['owner_id'] %}
-                        <span class="tag tag-yellow align-self-center">This is your book</span>
-                        <a class="btn btn-outline-primary" href="{{ url_for('owner.edit_book', book_id=book['id']) }}">Edit book</a>
-                    {% elif book['status'] == 'available' %}
-                        <a class="btn btn-primary btn-lg" href="{{ url_for('borrow.request_borrow', book_id=book['id']) }}">Request to Borrow</a>
-                    {% else %}
-                        <button class="btn btn-outline-primary btn-lg" type="button" disabled>Currently borrowed</button>
-                    {% endif %}
-                                        <a class="btn btn-outline-primary"
-                       href="{{ url_for('bookmarks.book_reviews', book_id=book['id']) }}">Book Reviews</a>
-                    {% if session.get('user_id') %}
-                        <form method="post" action="{{ url_for('bookmarks.add_bookmark', book_id=book['id']) }}" class="d-inline">
-                            <button class="btn btn-outline-primary" type="submit">Add to Reading</button>
-                        </form>
-                    {% endif %}
-                </div>
+            <div class="d-flex flex-wrap gap-2 pt-2 mt-auto">
+                {% if not session.get('user_id') %}
+                    <a class="btn btn-success" href="{{ url_for('auth.login') }}">Sign in to borrow</a>
+                {% elif session['user_id'] == book['owner_id'] %}
+                    <span class="nb-tag tag-yellow align-self-center">This is your book</span>
+                    <a class="btn btn-outline-primary" href="{{ url_for('owner.edit_book', book_id=book['id']) }}">Edit book</a>
+                {% elif book['status'] == 'available' %}
+                    <a class="btn btn-success" href="{{ url_for('borrow.request_borrow', book_id=book['id']) }}">Request to Borrow</a>
+                {% else %}
+                    <button class="btn btn-outline-primary" type="button" disabled>Currently borrowed</button>
+                {% endif %}
+
+                <a class="btn btn-outline-primary"
+                   href="{{ url_for('bookmarks.book_reviews', book_id=book['id']) }}">Book Reviews</a>
+
+                {% if session.get('user_id') %}
+                    <form method="post" action="{{ url_for('bookmarks.add_bookmark', book_id=book['id']) }}" class="d-inline">
+                        <button class="btn btn-primary" type="submit">Add to Reading</button>
+                    </form>
+                {% endif %}
             </div>
         </div>
     </div>

@@ -1,30 +1,42 @@
 {% extends "base.html" %}
 {% block title %}Chat - {{ transaction['book_title'] }}{% endblock %}
 {% block content %}
-<a class="btn btn-link ps-0" href="{{ url_for('chat.conversations') }}">← All messages</a>
-<div class="page-header">
-  <h2>{{ transaction['book_title'] }}</h2>
-  <p class="text-muted">Transaction #{{ transaction['id'] }}</p>
+<div class="mb-3">
+  <a class="nb-btn nb-btn-sm bg-white" href="{{ url_for('chat.conversations') }}">← All messages</a>
 </div>
-<div class="card mb-3">
-  <div class="card-body">
+
+<div class="nb-box overflow-hidden">
+  <div class="p-3 p-md-4 d-flex flex-wrap align-items-center justify-content-between gap-2"
+       style="background: var(--bg-paper); border-bottom: 2px solid var(--ink);">
+    <div>
+      <h4 class="mb-0">{{ transaction['book_title'] }}</h4>
+      <span class="text-muted small">Transaction #{{ transaction['id'] }}</span>
+    </div>
+    <span class="nb-tag tag-blue">Transaction #{{ transaction['id'] }}</span>
+  </div>
+
+  <div class="p-3 p-md-4 chat-feed">
     {% for message in messages %}
-    <div class="mb-3">
-      <strong>{{ message['sender_name'] }}</strong>
-      <small class="text-muted">{{ message['created_at'] }}</small>
-      <p class="mb-0">{{ message['body'] }}</p>
+    {% set is_me = (message['sender_name'] == session.get('username')) %}
+    <div class="d-flex flex-column {{ 'align-items-end' if is_me else 'align-items-start' }}">
+      <div class="{{ 'chat-bubble-me' if is_me else 'chat-bubble-them' }}">
+        <div class="small fw-bold mb-1">{{ message['sender_name'] }}</div>
+        <p class="mb-0 small fw-medium">{{ message['body'] }}</p>
+      </div>
+      <span class="font-mono-nb text-muted mt-1 px-1" style="font-size: 0.68rem;">{{ message['created_at'] }}</span>
     </div>
     {% else %}
-    <p class="text-muted">No messages yet. Start the conversation.</p>
+    <p class="text-muted text-center my-auto mb-0">No messages yet. Start the conversation.</p>
     {% endfor %}
   </div>
-</div>
-<form method="post" class="card">
-  <div class="card-body">
+
+  <form method="post" class="p-3 bg-white" style="border-top: 2px solid var(--ink);">
     <label class="form-label" for="body">Message</label>
-    <textarea class="form-control mb-3" id="body" name="body"
-              rows="3" maxlength="1000" required></textarea>
-    <button class="btn btn-primary" type="submit">Send message</button>
-  </div>
-</form>
+    <div class="d-flex gap-2">
+      <textarea class="form-control" id="body" name="body"
+                rows="2" maxlength="1000" required></textarea>
+      <button class="btn btn-success align-self-end" type="submit">Send message</button>
+    </div>
+  </form>
+</div>
 {% endblock %}
