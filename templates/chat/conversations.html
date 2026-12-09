@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Messages - Bookspace{% endblock %}
+{% block content %}
+<div class="page-header"><h2>Messages</h2></div>
+{% if conversations %}
+  <div class="row g-3">
+    {% for item in conversations %}
+    <div class="col-md-6">
+      <a class="card text-decoration-none" href="{{ url_for('chat.room', transaction_id=item['transaction_id']) }}">
+        <div class="card-body">
+          <div class="d-flex justify-content-between gap-2">
+            <strong>{{ item['book_title'] }}</strong>
+            <span class="tag tag-blue">{{ item['status']|capitalize }}</span>
+          </div>
+          <p class="mb-1">Conversation with {{ item['other_user'] }}</p>
+          <p class="text-muted small mb-0">{{ item['last_message'] or 'No messages yet.' }}</p>
+        </div>
+      </a>
+    </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <p class="text-muted">No conversations yet.</p>
+{% endif %}
+{% endblock %}
