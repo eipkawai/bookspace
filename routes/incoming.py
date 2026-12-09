@@ -97,3 +97,54 @@ def reject(transaction_id):
 
     flash("Request rejected.", "info")
     return redirect(url_for("incoming.list_requests"))
+
+@incoming_bp.route("/<int:transaction_id>/handover", methods=["POST"])
+@login_required
+def confirm_handover(transaction_id):
+    conn = get_db_connection()
+    transaction = conn.execute(
+        "SELECT * FROM transactions "
+        "WHERE id = ? AND owner_id = ? AND status = 'approved'",
+        (transaction_id, session["user_id"]),
+    ).fetchone()
+    if transaction is None:
+        conn.close()
+        flash("Transaction not found or not ready for handover.", "danger")
+        return redirect(url_for("incoming.list_requests"))
+
+    conn.execute(
+        "UPDATE transactions SET status = 'ongoing' WHERE id = ?",
+        (transaction_id,),
+    )
+    conn.commit()
+    conn.close()
+    flash("Book handover confirmed. Borrowing is now ongoing.", "success")
+    return redirect(url_for("incoming.list_requests"))
+
+@incoming_bp.route("/<int:transaction_id>/return", methods=["POST"])
+@login_required
+def confirm_return(transaction_id):
+    conn = get_db_connection()
+    transaction = conn.execute(
+        "SELECT * FROM transactions "
+        "WHERE id = ? AND owner_id = ? AND status = 'ongoing'",
+        (transaction_id, session["user_id"]),
+    ).fetchone()
+    if transaction is None:
+        conn.close()
+        flash("Transaction not found or not currently ongoing.", "danger")
+        return redirect(url_for("incoming.list_requests"))
+
+    # Ubah transaksi jadi completed DAN kembalikan status buku jadi available sekaligus
+    conn.execute(
+        "UPDATE transactions SET status = 'completed' WHERE id = ?",
+        (transaction_id,),
+    )
+    conn.execute(
+        "UPDATE books SET status = 'available' WHERE id = ?",
+        (transaction["book_id"],),
+    )
+    conn.commit()
+    conn.close()
+    flash("Book return confirmed! The book is available again.", "success")
+    return redirect(url_for("incoming.list_requests"))

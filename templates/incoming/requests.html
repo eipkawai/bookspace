@@ -1,13 +1,10 @@
 {% extends "base.html" %}
-
 {% block title %}Incoming Requests - Bookspace{% endblock %}
-
 {% block content %}
 {% set palette = ['pink', 'green', 'yellow', 'blue'] %}
 {% set status_colors = {'pending': 'yellow', 'approved': 'green', 'rejected': 'pink',
                         'ongoing': 'blue', 'returned': 'blue', 'completed': 'green',
                         'cancelled': 'pink'} %}
-
 <div class="page-header">
     <h2>Incoming Requests</h2>
 </div>
@@ -33,7 +30,6 @@
                         <div class="text-muted small">Requested by {{ t['borrower_name'] }}</div>
                     </div>
                 </div>
-
                 <dl class="row mb-0 small">
                     <dt class="col-5 text-muted fw-normal">Duration</dt>
                     <dd class="col-7 mb-1">{{ t['duration_weeks'] }} week{% if t['duration_weeks'] > 1 %}s{% endif %}</dd>
@@ -44,15 +40,16 @@
                     <dt class="col-5 text-muted fw-normal">Requested on</dt>
                     <dd class="col-7 mb-0">{{ t['created_at'][:10] }}</dd>
                 </dl>
-
-                <div class="d-flex gap-2 mt-auto">
+                <div class="d-flex flex-wrap gap-2 mt-auto">
                     <form method="post" action="{{ url_for('incoming.approve', transaction_id=t['id']) }}">
-                        <button class="btn btn-success" type="submit">Approve</button>
+                        <button class="btn btn-success btn-sm" type="submit">Approve</button>
                     </form>
                     <form method="post" action="{{ url_for('incoming.reject', transaction_id=t['id']) }}"
                           onsubmit="return confirm('Reject this request?');">
-                        <button class="btn btn-danger" type="submit">Reject</button>
+                        <button class="btn btn-danger btn-sm" type="submit">Reject</button>
                     </form>
+                    <a class="btn btn-outline-primary btn-sm"
+                       href="{{ url_for('chat.room', transaction_id=t['id']) }}">Chat</a>
                 </div>
             </div>
         </div>
@@ -80,6 +77,7 @@
                 <th>Total</th>
                 <th>Status</th>
                 <th>Date</th>
+                <th>Actions</th>
             </tr>
         </thead>
         <tbody>
@@ -91,6 +89,29 @@
                 <td>{% if t['total_price'] == 0 %}Free{% else %}Rp {{ '{:,}'.format(t['total_price']).replace(',', '.') }}{% endif %}</td>
                 <td><span class="tag tag-{{ status_colors[t['status']] }}">{{ t['status']|capitalize }}</span></td>
                 <td>{{ t['created_at'][:10] }}</td>
+                <td>
+                    <div class="d-flex flex-wrap gap-1">
+                        {% if t['status'] == 'approved' %}
+                        <form method="post" action="{{ url_for('incoming.confirm_handover', transaction_id=t['id']) }}"
+                              onsubmit="return confirm('Confirm that the book has been handed over to the borrower?');">
+                            <button class="btn btn-sm btn-primary" type="submit">Confirm Handover</button>
+                        </form>
+                        {% elif t['status'] == 'ongoing' %}
+                        <form method="post" action="{{ url_for('incoming.confirm_return', transaction_id=t['id']) }}"
+                              onsubmit="return confirm('Confirm that the book has been returned?');">
+                            <button class="btn btn-sm btn-success" type="submit">Confirm Return</button>
+                        </form>
+                        {% elif t['status'] == 'completed' %}
+                        <a class="btn btn-sm btn-success"
+                           href="{{ url_for('reviews.transaction_review', transaction_id=t['id']) }}">Review Borrower</a>
+                        {% endif %}
+
+                        {% if t['status'] not in ['rejected', 'cancelled'] %}
+                        <a class="btn btn-sm btn-outline-primary"
+                           href="{{ url_for('chat.room', transaction_id=t['id']) }}">Chat</a>
+                        {% endif %}
+                    </div>
+                </td>
             </tr>
             {% endfor %}
         </tbody>
