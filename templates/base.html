@@ -22,6 +22,8 @@
                 <a class="nb-link {% if request.endpoint and request.endpoint.startswith('renter.') %}active{% endif %}"
                    href="{{ url_for('renter.catalog') }}">Catalog</a>
                 {% if session.get('user_id') %}
+                <a class="nb-link {% if request.endpoint == 'owner.dashboard' %}active{% endif %}"
+                   href="{{ url_for('owner.dashboard') }}">Dashboard</a>
                 <a class="nb-link {% if request.endpoint and request.endpoint.startswith('owner.') %}active{% endif %}"
                    href="{{ url_for('owner.my_books') }}">My Books</a>
                 <a class="nb-link {% if request.endpoint and request.endpoint.startswith('incoming.') %}active{% endif %}"
