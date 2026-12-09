@@ -26,6 +26,27 @@
       <div class="card-body p-4">
         <h5>About me</h5>
         <p class="mb-0">{{ user['bio'] or 'No bio yet.' }}</p>
+                <div class="card mt-3">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="mb-0">Reviews from other users</h5>
+                    {% if rating and rating['total'] > 0 %}
+                        <span class="tag tag-green">{{ '%.1f'|format(rating['average']) }} / 5 ({{ rating['total'] }})</span>
+                    {% endif %}
+                </div>
+                {% for r in received %}
+                    <div class="border-bottom pb-2 mb-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <strong>@{{ r['reviewer_name'] }}</strong>
+                            <span class="tag tag-yellow">{{ r['rating'] }} / 5</span>
+                        </div>
+                        <p class="mb-0 mt-1">{{ r['comment'] or 'No comment.' }}</p>
+                                          </div>
+                {% else %}
+                    <p class="text-muted mb-0">No reviews yet.</p>
+                {% endfor %}
+            </div>
+        </div>
       </div>
     </div>
 

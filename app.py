@@ -12,7 +12,7 @@ from routes.renter import renter_bp
 from routes.my_requests import my_requests_bp
 from routes.chat import chat_bp
 from routes.reviews import reviews_bp
-
+from routes.bookmarks import bookmarks_bp
 
 app = Flask(__name__)
 
@@ -30,7 +30,7 @@ app.register_blueprint(renter_bp)
 app.register_blueprint(my_requests_bp)
 app.register_blueprint(chat_bp)
 app.register_blueprint(reviews_bp)
-
+app.register_blueprint(bookmarks_bp)
 
 
 @app.route("/")

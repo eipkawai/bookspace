@@ -60,6 +60,13 @@
                     {% else %}
                         <button class="btn btn-outline-primary btn-lg" type="button" disabled>Currently borrowed</button>
                     {% endif %}
+                                        <a class="btn btn-outline-primary"
+                       href="{{ url_for('bookmarks.book_reviews', book_id=book['id']) }}">Book Reviews</a>
+                    {% if session.get('user_id') %}
+                        <form method="post" action="{{ url_for('bookmarks.add_bookmark', book_id=book['id']) }}" class="d-inline">
+                            <button class="btn btn-outline-primary" type="submit">Add to Reading</button>
+                        </form>
+                    {% endif %}
                 </div>
             </div>
         </div>
