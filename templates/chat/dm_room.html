@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Book Chat with @{{ other_user['username'] }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+  <a class="nb-btn nb-btn-sm bg-white" href="{{ url_for('chat.conversations') }}">&larr; All messages</a>
+  <a class="nb-btn nb-btn-sm" style="background: var(--yellow);"
+     href="{{ url_for('profile.public_profile', username=other_user['username']) }}">
+    View @{{ other_user['username'] }}'s Profile &rarr;
+  </a>
+</div>
+
+<div class="nb-box overflow-hidden">
+  <div class="p-3 p-md-4 d-flex flex-wrap align-items-center justify-content-between gap-2"
+       style="background: var(--bg-paper); border-bottom: 2px solid var(--ink);">
+    <div>
+      <h4 class="mb-0">@{{ other_user['username'] }}</h4>
+      <span class="text-muted small">
+        Reader Friend Chat{% if other_user['city'] %} &bull; {{ other_user['city'] }}{% endif %}
+      </span>
+    </div>
+    <span class="nb-tag tag-green">✓ Reader Friends</span>
+  </div>
+
+  <div class="p-3 p-md-4 chat-feed">
+    {% for message in messages %}
+    {% set is_me = (message['sender_name'] == session.get('username')) %}
+    <div class="d-flex flex-column {{ 'align-items-end' if is_me else 'align-items-start' }}">
+      <div class="{{ 'chat-bubble-me' if is_me else 'chat-bubble-them' }}">
+        <div class="small fw-bold mb-1">@{{ message['sender_name'] }}</div>
+        <p class="mb-0 small fw-medium">{{ message['body'] }}</p>
+      </div>
+      <span class="font-mono-nb text-muted mt-1 px-1" style="font-size: 0.68rem;">{{ message['created_at'] }}</span>
+    </div>
+    {% else %}
+    <p class="text-muted text-center my-auto mb-0">
+      No messages yet. Ask @{{ other_user['username'] }} about their favorite books or recommendations!
+    </p>
+    {% endfor %}
+  </div>
+
+  <form method="post" class="p-3 bg-white" style="border-top: 2px solid var(--ink);">
+    <label class="form-label" for="body">Message @{{ other_user['username'] }}</label>
+    <div class="d-flex gap-2">
+      <textarea class="form-control" id="body" name="body"
+                rows="2" maxlength="1000"
+                placeholder="Share a book recommendation, discuss a plot twist..." required></textarea>
+      <button class="btn btn-success align-self-end" type="submit">Send</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

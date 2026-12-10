@@ -111,3 +111,39 @@ CREATE TABLE IF NOT EXISTS bookmarks (
     FOREIGN KEY (book_id) REFERENCES books(id),
     FOREIGN KEY (transaction_id) REFERENCES transactions(id)
 );
+
+CREATE TABLE IF NOT EXISTS reading_logs (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id    INTEGER NOT NULL,
+    title      TEXT NOT NULL,
+    author     TEXT NOT NULL,
+    category   TEXT,
+    rating     INTEGER CHECK (rating BETWEEN 1 AND 5),
+    note       TEXT,
+    read_date  TEXT,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users (id)
+);
+
+CREATE TABLE IF NOT EXISTS friendships (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    requester_id INTEGER NOT NULL,
+    addressee_id INTEGER NOT NULL,
+    status       TEXT NOT NULL DEFAULT 'pending'
+                 CHECK (status IN ('pending', 'accepted')),
+    created_at   TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (requester_id) REFERENCES users (id),
+    FOREIGN KEY (addressee_id) REFERENCES users (id),
+    UNIQUE (requester_id, addressee_id)
+);
+
+CREATE TABLE IF NOT EXISTS direct_messages (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    sender_id   INTEGER NOT NULL,
+    receiver_id INTEGER NOT NULL,
+    body        TEXT NOT NULL,
+    is_read     INTEGER NOT NULL DEFAULT 0,
+    created_at  TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (sender_id)   REFERENCES users (id),
+    FOREIGN KEY (receiver_id) REFERENCES users (id)
+);
