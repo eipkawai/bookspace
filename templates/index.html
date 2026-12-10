@@ -3,10 +3,404 @@
 {% block content %}
 {% set palette = ['blue', 'green', 'pink', 'yellow'] %}
 
+{% if not session.get('user_id') %}
+<!-- =====================================================================
+     TAMPILAN 1: LANDING PAGE (KHUSUS SEBELUM LOGIN)
+     ===================================================================== -->
+
+<!-- 1. Asymmetric 2-Column Hero Section -->
+<section class="pb-4 pt-2">
+    <div class="row g-5 align-items-center">
+        <!-- Left Column: Editorial Copy, Quick Search & Stats -->
+        <div class="col-lg-6">
+            <div class="mb-3">
+                <span class="hero-stamp-pill">
+                    <span>★</span>
+                    <span>PEER-TO-PEER BOOK SHELF</span>
+                </span>
+            </div>
+
+            <h1 class="font-display fw-bold display-4 lh-1 mb-3">
+                Borrow great books from readers <span class="marker-highlight">right next door.</span>
+            </h1>
+
+            <p class="fs-5 text-muted mb-4 lh-base" style="max-width: 530px;">
+                Skip overpriced retail copies. Rent novels, indie comics, and campus textbooks weekly from neighbors and students—or share your own shelf.
+            </p>
+
+            <!-- Quick Book Search Form -->
+            <form method="get" action="{{ url_for('renter.catalog') }}" class="nb-search-wrap mb-3">
+                <input type="search" id="q" name="q" class="nb-search-input"
+                       placeholder="Search title, author, or category..."
+                       aria-label="Search books">
+                <button type="submit" class="nb-btn" style="background: var(--yellow);">
+                    <span>Find Books</span>
+                    <span>&rarr;</span>
+                </button>
+            </form>
+
+            <!-- Secondary CTA & Info Strip -->
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <a class="nb-btn nb-btn-sm bg-white" href="{{ url_for('renter.catalog') }}">
+                    <span>Browse Catalog</span>
+                    <span>&rarr;</span>
+                </a>
+                <a class="nb-btn nb-btn-sm" style="background: var(--mint);" href="{{ url_for('auth.register') }}">
+                    <span>+ Share Your Books</span>
+                </a>
+                <span class="hero-stat-pill">5 Curated Shelves</span>
+                <span class="hero-stat-pill">From Free / week</span>
+            </div>
+        </div>
+
+        <!-- Right Column: Interactive Fanned 3-Book Deck + Dynamic Checkout Slip -->
+        <div class="col-lg-6">
+            {% set deck_slots = ['front', 'right', 'left'] %}
+            {% set deck_books = latest_books[:3] if latest_books else [] %}
+
+            <div id="deckStage" class="deck-stage">
+                {% if deck_books %}
+                    {% for b in deck_books %}
+                    <div class="deck-card tilt-surface cover-{{ palette[b['id'] % 4] }}"
+                         data-deck-idx="{{ loop.index0 }}"
+                         data-slot="{{ deck_slots[loop.index0] }}"
+                         data-code="#BK-{{ '%03d' % b['id'] }}"
+                         data-title="{{ b['title'] }}"
+                         data-owner="@{{ b['owner_name'] }}"
+                         data-condition="{{ b['condition'] or 'Good' }}"
+                         data-price="{% if b['price_per_week'] == 0 %}FREE{% else %}Rp {{ '{:,}'.format(b['price_per_week']).replace(',', '.') }}/wk{% endif %}"
+                         data-url="{{ url_for('renter.book_detail', book_id=b['id']) }}"
+                         onclick="handleDeckCardClick(event, this)">
+                        <div class="paper-sheen"></div>
+
+                        <a href="{{ url_for('auth.login') }}" class="dog-ear-btn" title="Sign in to bookmark">☆</a>
+
+                        <div class="pe-4 position-relative" style="z-index: 2;">
+                            <span class="nb-tag tag-white">{{ b['category'] }}</span>
+                        </div>
+
+                        <div class="my-auto position-relative" style="z-index: 2;">
+                            <div class="font-display fw-bold fs-4 lh-sm">{{ b['title'] }}</div>
+                            {% if b['author'] %}
+                            <div class="small fw-bold opacity-75 mt-1">{{ b['author'] }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="d-flex align-items-center justify-content-between gap-1 position-relative" style="z-index: 2;">
+                            <span class="cover-owner-pill">@{{ b['owner_name'] }}</span>
+                            <span class="price-sticker">
+                                {% if b['price_per_week'] == 0 %}FREE{% else %}Rp {{ '{:,}'.format(b['price_per_week']).replace(',', '.') }}/wk{% endif %}
+                            </span>
+                        </div>
+                    </div>
+                    {% endfor %}
+
+                    {% if deck_books|length < 3 %}
+                        {% set fillers = [
+                            {'title': 'Share Your Shelf', 'author': 'List your books in seconds', 'cat': 'FICTION', 'color': 'pink', 'owner': '@bookspace', 'price': 'FREE'},
+                            {'title': 'Borrow Next Door', 'author': 'Weekly peer-to-peer reading', 'cat': 'TEXTBOOKS', 'color': 'yellow', 'owner': '@community', 'price': 'Rp 5.000/wk'}
+                        ] %}
+                        {% for idx in range(deck_books|length, 3) %}
+                        {% set f = fillers[idx - 1] if idx - 1 < fillers|length else fillers[0] %}
+                        <div class="deck-card tilt-surface cover-{{ f['color'] }}"
+                             data-deck-idx="{{ idx }}"
+                             data-slot="{{ deck_slots[idx] }}"
+                             data-code="#BOOKSPACE"
+                             data-title="{{ f['title'] }}"
+                             data-owner="{{ f['owner'] }}"
+                             data-condition="Community"
+                             data-price="{{ f['price'] }}"
+                             data-url="{{ url_for('renter.catalog') }}"
+                             onclick="handleDeckCardClick(event, this)">
+                            <div class="paper-sheen"></div>
+                            <div class="pe-4 position-relative" style="z-index: 2;">
+                                <span class="nb-tag tag-white">{{ f['cat'] }}</span>
+                            </div>
+                            <div class="my-auto position-relative" style="z-index: 2;">
+                                <div class="font-display fw-bold fs-4 lh-sm">{{ f['title'] }}</div>
+                                <div class="small fw-bold opacity-75 mt-1">{{ f['author'] }}</div>
+                            </div>
+                            <div class="d-flex align-items-center justify-content-between gap-1 position-relative" style="z-index: 2;">
+                                <span class="cover-owner-pill">{{ f['owner'] }}</span>
+                                <span class="price-sticker">{{ f['price'] }}</span>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% endif %}
+                {% else %}
+                    <div class="deck-card tilt-surface cover-blue"
+                         data-deck-idx="0" data-slot="front"
+                         data-code="#BK-001" data-title="Every Book Deserves Another Reader"
+                         data-owner="@bookspace" data-condition="Ready" data-price="FREE"
+                         data-url="{{ url_for('auth.register') }}"
+                         onclick="handleDeckCardClick(event, this)">
+                        <div class="paper-sheen"></div>
+                        <div><span class="nb-tag tag-white">FICTION</span></div>
+                        <div class="my-auto">
+                            <div class="font-display fw-bold fs-4 lh-sm">Add the First Book to the Shelf</div>
+                            <div class="small fw-bold opacity-75 mt-1">Start sharing with readers nearby</div>
+                        </div>
+                        <div class="d-flex align-items-center justify-content-between gap-1">
+                            <span class="cover-owner-pill">@bookspace</span>
+                            <span class="price-sticker">FREE</span>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Dynamic Library Checkout Slip -->
+            {% set first_book = deck_books[0] if deck_books else None %}
+            <div class="checkout-slip mt-2">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pb-2 mb-2"
+                     style="border-bottom: 1.5px dashed var(--ink);">
+                    <div class="font-mono-nb small fw-bold">
+                        <span id="slipCatId" class="px-2 py-0.5 rounded border border-dark bg-white">
+                            {% if first_book %}#BK-{{ '%03d' % first_book['id'] }}{% else %}#BK-001{% endif %}
+                        </span>
+                        <span id="slipTitle" class="ms-1">
+                            {% if first_book %}{{ first_book['title'] }}{% else %}Bookspace Community Shelf{% endif %}
+                        </span>
+                    </div>
+                    <span id="slipPrice" class="price-sticker" style="transform: rotate(0deg); box-shadow: 1px 1px 0 var(--ink);">
+                        {% if first_book %}
+                            {% if first_book['price_per_week'] == 0 %}FREE{% else %}Rp {{ '{:,}'.format(first_book['price_per_week']).replace(',', '.') }}/wk{% endif %}
+                        {% else %}
+                            FREE
+                        {% endif %}
+                    </span>
+                </div>
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <div class="font-mono-nb text-muted" style="font-size: 0.74rem;">
+                        Owner: <strong id="slipOwner" class="text-dark">{% if first_book %}@{{ first_book['owner_name'] }}{% else %}@bookspace{% endif %}</strong> &bull;
+                        Condition: <strong id="slipCondition" class="text-dark">{% if first_book %}{{ first_book['condition'] or 'Good' }}{% else %}Ready{% endif %}</strong>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <button type="button" class="nb-btn nb-btn-sm bg-white" onclick="shuffleDeck()">
+                            <span>Shuffle Deck</span>
+                            <span>↻</span>
+                        </button>
+                        <a id="slipDetailLink"
+                           class="nb-btn nb-btn-sm"
+                           style="background: var(--yellow);"
+                           href="{% if first_book %}{{ url_for('renter.book_detail', book_id=first_book['id']) }}{% else %}{{ url_for('renter.catalog') }}{% endif %}">
+                            <span>Open Book</span>
+                            <span>&rarr;</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 2. 5-Category Explorer Grid -->
+<section class="py-4">
+    <div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-3">
+        <div>
+            <span class="nb-tag tag-yellow mb-2">5 Curated Shelves</span>
+            <h2 class="h3 mb-0">Explore by Shelf</h2>
+        </div>
+        <span class="font-mono-nb small text-muted fw-bold">Jump straight into a curated category</span>
+    </div>
+
+    <div class="row g-3 row-cols-2 row-cols-md-3 row-cols-lg-5">
+        <div class="col">
+            <a class="cat-card cover-blue" href="{{ url_for('renter.catalog', category='Fiction') }}">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <span class="cat-icon-box">📖</span>
+                    <span class="nb-tag tag-white">Shelf 01</span>
+                </div>
+                <div>
+                    <div class="font-display fw-bold fs-5">Fiction</div>
+                    <div class="font-mono-nb small opacity-75">Novels &amp; Lit</div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col">
+            <a class="cat-card cover-green" href="{{ url_for('renter.catalog', category='Non-Fiction') }}">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <span class="cat-icon-box">🧠</span>
+                    <span class="nb-tag tag-white">Shelf 02</span>
+                </div>
+                <div>
+                    <div class="font-display fw-bold fs-5">Non-Fiction</div>
+                    <div class="font-mono-nb small opacity-75">Essays &amp; Bio</div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col">
+            <a class="cat-card cover-pink" href="{{ url_for('renter.catalog', category='Comics') }}">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <span class="cat-icon-box">💥</span>
+                    <span class="nb-tag tag-white">Shelf 03</span>
+                </div>
+                <div>
+                    <div class="font-display fw-bold fs-5">Comics</div>
+                    <div class="font-mono-nb small opacity-75">Manga &amp; Indie</div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col">
+            <a class="cat-card cover-yellow" href="{{ url_for('renter.catalog', category='Textbooks') }}">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <span class="cat-icon-box">📐</span>
+                    <span class="nb-tag tag-white">Shelf 04</span>
+                </div>
+                <div>
+                    <div class="font-display fw-bold fs-5">Textbooks</div>
+                    <div class="font-mono-nb small opacity-75">Campus &amp; Tech</div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col col-12 col-md-4 col-lg">
+            <a class="cat-card cover-lavender" href="{{ url_for('renter.catalog', category='Others') }}">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <span class="cat-icon-box">🎨</span>
+                    <span class="nb-tag tag-white">Shelf 05</span>
+                </div>
+                <div>
+                    <div class="font-display fw-bold fs-5">Others</div>
+                    <div class="font-mono-nb small opacity-75">Zines &amp; Art</div>
+                </div>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- 3. 3-Step Zine 'How It Works' Section -->
+<section class="py-4">
+    <div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-3">
+        <div>
+            <span class="nb-tag tag-pink mb-2">Simple P2P Flow</span>
+            <h2 class="h3 mb-0">How Bookspace Works</h2>
+        </div>
+        <span class="font-mono-nb small text-muted fw-bold">NO SUBSCRIPTIONS &bull; PAY PER BORROW</span>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="nb-box zine-step-card p-4 h-100">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <span class="step-badge-num" style="background: var(--yellow);">01</span>
+                    <span class="font-mono-nb small fw-bold text-muted">STEP ONE</span>
+                </div>
+                <h4 class="mb-2">Pick a Book</h4>
+                <p class="text-muted small mb-0 lh-base">
+                    Browse real shelves by category, condition, and weekly rate—starting from free community loans.
+                </p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="nb-box zine-step-card p-4 h-100">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <span class="step-badge-num" style="background: var(--pink);">02</span>
+                    <span class="font-mono-nb small fw-bold text-muted">STEP TWO</span>
+                </div>
+                <h4 class="mb-2">Send a Request</h4>
+                <p class="text-muted small mb-0 lh-base">
+                    Choose 1–4 weeks and message the owner directly to arrange a convenient meetup or local courier.
+                </p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="nb-box zine-step-card p-4 h-100">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <span class="step-badge-num" style="background: var(--blue);">03</span>
+                    <span class="font-mono-nb small fw-bold text-muted">STEP THREE</span>
+                </div>
+                <h4 class="mb-2">Read &amp; Return</h4>
+                <p class="text-muted small mb-0 lh-base">
+                    Meet up or courier locally, read at your pace, and return the book in good shape when finished.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 4. Fresh on the Shelf -->
+<section class="pt-4">
+    <div class="page-header">
+        <div>
+            <span class="nb-tag tag-green mb-2">● Live Community Catalog</span>
+            <h2>Fresh on the Shelf ✨</h2>
+        </div>
+        <a class="nb-btn nb-btn-sm" style="background: var(--yellow);" href="{{ url_for('renter.catalog') }}">
+            <span>View All</span>
+            <span>&rarr;</span>
+        </a>
+    </div>
+
+    {% if latest_books %}
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
+        {% for book in latest_books %}
+        <div class="col stamp-item" style="animation-delay: {{ loop.index0 * 0.04 }}s;">
+            <div class="nb-box nb-card-hover book-card-3d h-100 p-3 d-flex flex-column justify-content-between">
+                <div>
+                    <div class="book-cover-wrap tilt-surface cover-{{ palette[book['id'] % 4] }} mb-3">
+                        <div class="paper-sheen"></div>
+                        <a href="{{ url_for('auth.login') }}" class="dog-ear-btn" title="Sign in to bookmark">☆</a>
+
+                        <div class="pe-4 position-relative" style="z-index: 2;">
+                            <span class="nb-tag tag-white" style="font-size: 0.7rem;">{{ book['category'] }}</span>
+                        </div>
+
+                        <div class="my-auto position-relative" style="z-index: 2;">
+                            <div class="font-display fw-bold fs-5 lh-sm">{{ book['title'] }}</div>
+                            {% if book['author'] %}
+                            <div class="small fw-bold opacity-75 mt-1">{{ book['author'] }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="d-flex align-items-center justify-content-between gap-2 position-relative" style="z-index: 2;">
+                            <span class="cover-owner-pill">@{{ book['owner_name'] }}</span>
+                            <span class="price-sticker">
+                                {% if book['price_per_week'] == 0 %}FREE{% else %}Rp {{ '{:,}'.format(book['price_per_week']).replace(',', '.') }}/wk{% endif %}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="nb-card-meta">
+                        <span class="nb-condition-tag">{{ book['condition'] or 'Good' }}</span>
+                        <span class="nb-tag tag-green" style="font-size: 0.68rem;">Ready</span>
+                    </div>
+
+                    {% if book['description'] %}
+                    <p class="nb-desc-clamp mb-3">{{ book['description'] }}</p>
+                    {% endif %}
+                </div>
+
+                <a class="nb-btn nb-btn-sm bg-white w-100 justify-content-between"
+                   href="{{ url_for('renter.book_detail', book_id=book['id']) }}">
+                    <span>Take a closer look</span>
+                    <span>&rarr;</span>
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="nb-box p-4 text-center">
+        <h5>Nothing on the shelf yet! 📚</h5>
+        <p class="text-muted mb-0">Be the first to add a book.</p>
+    </div>
+    {% endif %}
+</section>
+
+{% else %}
+<!-- =====================================================================
+     TAMPILAN 2: HOME & CATALOG (KHUSUS SESUDAH LOGIN — SAMA SEPERTI SEMULA)
+     ===================================================================== -->
+
 <div class="nb-box p-4 p-md-5 mb-5" style="background: #FFFDF9;">
     <div class="row g-4 align-items-center">
         <div class="col-lg-7 d-flex flex-column gap-3">
-            <div><span class="nb-tag" style="background: #FFD93D;">Hey there, book lover!</span></div>
+            <div><span class="nb-tag" style="background: var(--yellow);">Hey there, @{{ session['username'] }}!</span></div>
             <h1 class="display-5 fw-bold mb-0 lh-sm">
                 Every book deserves <span class="hero-highlight">another reader.</span>
             </h1>
@@ -21,11 +415,7 @@
                            placeholder="Enter a title or author...">
                 </div>
                 <button class="btn btn-primary" type="submit">Search Books</button>
-                {% if session.get('user_id') %}
-                    <a class="btn btn-outline-primary" href="{{ url_for('owner.add_book') }}">Add a book</a>
-                {% else %}
-                    <a class="btn btn-outline-primary" href="{{ url_for('auth.register') }}">Add a book</a>
-                {% endif %}
+                <a class="btn btn-outline-primary" href="{{ url_for('owner.add_book') }}">Add a book</a>
             </form>
         </div>
 
@@ -63,15 +453,6 @@
                     </div>
                 </div>
             </div>
-            {% else %}
-            <div class="stats-panel">
-                <h4 class="mb-3">A little guide to get started ✨</h4>
-                <div class="d-flex flex-column gap-2">
-                    <div class="stat-tile"><span class="tag tag-yellow me-2">1</span><strong>Find your next read</strong></div>
-                    <div class="stat-tile"><span class="tag tag-pink me-2">2</span><strong>Send a little request</strong></div>
-                    <div class="stat-tile"><span class="tag tag-green me-2">3</span><strong>Read, return & share</strong></div>
-                </div>
-            </div>
             {% endif %}
         </div>
     </div>
@@ -89,29 +470,29 @@
 <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
     {% for book in latest_books %}
     <div class="col">
-        <div class="nb-box nb-card-hover h-100 p-3 d-flex flex-column justify-content-between">
+        <div class="nb-box nb-card-hover book-card-3d h-100 p-3 d-flex flex-column justify-content-between">
             <div>
-                <div class="book-cover-wrap cover-{{ palette[book['id'] % 4] }} mb-3">
-                    {% if session.get('user_id') %}
-                    <form method="post" action="{{ url_for('bookmarks.add_bookmark', book_id=book['id']) }}">
+                <div class="book-cover-wrap tilt-surface cover-{{ palette[book['id'] % 4] }} mb-3">
+                    <div class="paper-sheen"></div>
+                    <div class="rubber-stamp-overlay">SAVED TO SHELF</div>
+
+                    <form method="post" action="{{ url_for('bookmarks.add_bookmark', book_id=book['id']) }}"
+                          onsubmit="handleStampSubmit(event, this)">
                         <button type="submit" class="dog-ear-btn" title="Bookmark buku ini">☆</button>
                     </form>
-                    {% else %}
-                    <a href="{{ url_for('auth.login') }}" class="dog-ear-btn" title="Sign in to bookmark">☆</a>
-                    {% endif %}
 
-                    <div class="pe-4">
+                    <div class="pe-4 position-relative" style="z-index: 2;">
                         <span class="nb-tag tag-white" style="font-size: 0.7rem;">{{ book['category'] }}</span>
                     </div>
 
-                    <div class="my-auto">
+                    <div class="my-auto position-relative" style="z-index: 2;">
                         <div class="font-display fw-bold fs-5 lh-sm">{{ book['title'] }}</div>
                         {% if book['author'] %}
                         <div class="small fw-bold opacity-75 mt-1">{{ book['author'] }}</div>
                         {% endif %}
                     </div>
 
-                    <div class="d-flex align-items-center justify-content-between gap-2">
+                    <div class="d-flex align-items-center justify-content-between gap-2 position-relative" style="z-index: 2;">
                         <span class="cover-owner-pill">@{{ book['owner_name'] }}</span>
                         <span class="price-sticker">
                             {% if book['price_per_week'] == 0 %}FREE{% else %}Rp {{ '{:,}'.format(book['price_per_week']).replace(',', '.') }}/wk{% endif %}
@@ -144,4 +525,117 @@
     <p class="text-muted mb-0">Be the first to add a book.</p>
 </div>
 {% endif %}
+{% endif %}
+
+<script>
+    /* ---------- Hero Fanned Deck Controls (Guest Landing Page) ---------- */
+    function updateCheckoutSlipFromCard(cardEl) {
+        if (!cardEl) return;
+        const catId = document.getElementById("slipCatId");
+        if (!catId) return;
+
+        catId.textContent = cardEl.dataset.code || "#BK-001";
+        document.getElementById("slipTitle").textContent = cardEl.dataset.title || "";
+        document.getElementById("slipPrice").textContent = cardEl.dataset.price || "FREE";
+        document.getElementById("slipOwner").textContent = cardEl.dataset.owner || "@bookspace";
+        document.getElementById("slipCondition").textContent = cardEl.dataset.condition || "Good";
+        const link = document.getElementById("slipDetailLink");
+        if (link && cardEl.dataset.url) {
+            link.href = cardEl.dataset.url;
+        }
+    }
+
+    function handleDeckCardClick(e, cardEl) {
+        if (e.target.closest(".dog-ear-btn") || e.target.closest("form")) return;
+
+        const currentSlot = cardEl.getAttribute("data-slot");
+        if (currentSlot === "front") {
+            if (cardEl.dataset.url) {
+                window.location.href = cardEl.dataset.url;
+            }
+            return;
+        }
+
+        const frontCard = document.querySelector('.deck-card[data-slot="front"]');
+        if (frontCard) {
+            frontCard.style.transform = "";
+            frontCard.classList.remove("is-tilting");
+            frontCard.setAttribute("data-slot", currentSlot);
+        }
+        cardEl.setAttribute("data-slot", "front");
+        updateCheckoutSlipFromCard(cardEl);
+    }
+
+    function shuffleDeck() {
+        const cards = Array.from(document.querySelectorAll(".deck-card"));
+        if (cards.length < 2) return;
+
+        const frontCard = cards.find(c => c.getAttribute("data-slot") === "front");
+        const rightCard = cards.find(c => c.getAttribute("data-slot") === "right");
+        const leftCard = cards.find(c => c.getAttribute("data-slot") === "left");
+
+        if (frontCard) {
+            frontCard.style.transform = "";
+            frontCard.classList.remove("is-tilting");
+            frontCard.setAttribute("data-slot", "left");
+        }
+        if (rightCard) {
+            rightCard.setAttribute("data-slot", "front");
+            updateCheckoutSlipFromCard(rightCard);
+        }
+        if (leftCard) {
+            leftCard.setAttribute("data-slot", "right");
+        }
+    }
+
+    /* ---------- 3D Perspective Tilt & Glossy Paper Sheen ---------- */
+    function attachPhysicalTilt(el, frontSlotOnly) {
+        el.addEventListener("mousemove", (e) => {
+            if (frontSlotOnly && el.getAttribute("data-slot") !== "front") return;
+
+            const rect = el.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            el.style.setProperty("--mx", `${(x / rect.width) * 100}%`);
+            el.style.setProperty("--my", `${(y / rect.height) * 100}%`);
+
+            const rotateY = ((x / rect.width) - 0.5) * 10;
+            const rotateX = ((y / rect.height) - 0.5) * -10;
+
+            el.classList.add("is-tilting");
+            if (frontSlotOnly) {
+                el.style.transform = `translateY(-10px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`;
+            } else {
+                el.style.transform = `rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`;
+            }
+        });
+
+        el.addEventListener("mouseleave", () => {
+            el.classList.remove("is-tilting");
+            el.style.transform = "";
+        });
+    }
+
+    document.querySelectorAll(".deck-card").forEach(card => attachPhysicalTilt(card, true));
+    document.querySelectorAll(".book-cover-wrap.tilt-surface").forEach(cover => attachPhysicalTilt(cover, false));
+
+    /* ---------- Rubber Ink Stamp Feedback saat Bookmark ---------- */
+    function handleStampSubmit(e, formEl) {
+        e.preventDefault();
+        const cover = formEl.closest(".tilt-surface");
+        const stamp = cover ? cover.querySelector(".rubber-stamp-overlay") : null;
+        const btn = formEl.querySelector(".dog-ear-btn");
+
+        if (btn) {
+            btn.textContent = "★";
+            btn.classList.add("bookmarked");
+        }
+        if (stamp) {
+            stamp.classList.remove("stamped");
+            void stamp.offsetWidth;
+            stamp.classList.add("stamped");
+        }
+        setTimeout(() => formEl.submit(), 380);
+    }
+</script>
 {% endblock %}
