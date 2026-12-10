@@ -1,25 +1,109 @@
 {% extends "base.html" %}
 {% block title %}Messages - Bookspace{% endblock %}
 {% block content %}
-<div class="page-header"><h2>Messages</h2></div>
-{% if conversations %}
+<div class="page-header">
+  <div>
+    <span class="hero-stamp-pill mb-2">COMMUNITY &amp; RENTALS INBOX</span>
+    <h2 class="mb-0">Messages</h2>
+  </div>
+
+  <div class="d-flex flex-wrap gap-2" id="chatFilterBar">
+    <button type="button" class="nb-btn nb-btn-sm" style="background: var(--yellow);"
+            onclick="filterChats('all', this)">
+      All ({{ friend_chats|length + conversations|length }})
+    </button>
+    <button type="button" class="nb-btn nb-btn-sm bg-white"
+            onclick="filterChats('friends', this)">
+      Reader Friends ({{ friend_chats|length }})
+    </button>
+    <button type="button" class="nb-btn nb-btn-sm bg-white"
+            onclick="filterChats('rentals', this)">
+      Book Rentals ({{ conversations|length }})
+    </button>
+  </div>
+</div>
+
+<!-- Bagian 1: Chat Bebas dengan Reader Friends -->
+<div class="chat-section mb-5" data-section="friends">
+  <div class="d-flex align-items-center gap-2 mb-3">
+    <h4 class="mb-0">Reader Friends</h4>
+    <span class="tag tag-green">{{ friend_chats|length }}</span>
+  </div>
+
+  {% if friend_chats %}
   <div class="row g-3">
-    {% for item in conversations %}
+    {% for f in friend_chats %}
     <div class="col-md-6">
-      <a class="card text-decoration-none" href="{{ url_for('chat.room', transaction_id=item['transaction_id']) }}">
-        <div class="card-body">
-          <div class="d-flex justify-content-between gap-2">
-            <strong>{{ item['book_title'] }}</strong>
-            <span class="tag tag-blue">{{ item['status']|capitalize }}</span>
+      <a class="nb-box nb-card-hover p-3 d-block text-decoration-none text-dark" style="background: #FFFDF9;"
+         href="{{ url_for('chat.dm_room', username=f['friend_username']) }}">
+        <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+          <strong>@{{ f['friend_username'] }}</strong>
+          <div class="d-flex align-items-center gap-1">
+            {% if f['unread_count'] > 0 %}
+              <span class="tag tag-pink">{{ f['unread_count'] }} new</span>
+            {% endif %}
+            <span class="tag tag-green">Friend Chat</span>
           </div>
-          <p class="mb-1">Conversation with {{ item['other_user'] }}</p>
-          <p class="text-muted small mb-0">{{ item['last_message'] or 'No messages yet.' }}</p>
         </div>
+        <p class="small text-muted mb-1">{{ f['friend_full_name'] }}{% if f['friend_city'] %} &bull; {{ f['friend_city'] }}{% endif %}</p>
+        <p class="text-muted small mb-0">{{ f['last_message'] or 'Say hi and talk about books!' }}</p>
       </a>
     </div>
     {% endfor %}
   </div>
-{% else %}
-  <p class="text-muted">No conversations yet.</p>
-{% endif %}
+  {% else %}
+  <div class="nb-box p-4 text-center" style="background: #FFFDF9;">
+    <p class="text-muted mb-2">No reader friends yet. Add fellow readers from their profile to chat without borrowing!</p>
+    <a class="nb-btn nb-btn-sm" style="background: var(--yellow);" href="{{ url_for('profile.view_profile') }}">
+      Discover Readers &rarr;
+    </a>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Bagian 2: Chat Transaksi Sewa Buku -->
+<div class="chat-section" data-section="rentals">
+  <div class="d-flex align-items-center gap-2 mb-3">
+    <h4 class="mb-0">Book Rentals</h4>
+    <span class="tag tag-blue">{{ conversations|length }}</span>
+  </div>
+
+  {% if conversations %}
+  <div class="row g-3">
+    {% for item in conversations %}
+    <div class="col-md-6">
+      <a class="nb-box nb-card-hover p-3 d-block text-decoration-none text-dark" style="background: #FFFDF9;"
+         href="{{ url_for('chat.room', transaction_id=item['transaction_id']) }}">
+        <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+          <strong>{{ item['book_title'] }}</strong>
+          <div class="d-flex align-items-center gap-1">
+            {% if item['unread_count'] > 0 %}
+              <span class="tag tag-pink">{{ item['unread_count'] }} new</span>
+            {% endif %}
+            <span class="tag tag-blue">{{ item['status']|capitalize }}</span>
+          </div>
+        </div>
+        <p class="small mb-1">With <strong>@{{ item['other_user'] }}</strong></p>
+        <p class="text-muted small mb-0">{{ item['last_message'] or 'No messages yet.' }}</p>
+      </a>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="text-muted">No rental conversations yet.</p>
+  {% endif %}
+</div>
+
+<script>
+  function filterChats(type, btn) {
+    document.querySelectorAll('#chatFilterBar button').forEach(b => {
+      b.style.background = '#FFFFFF';
+    });
+    btn.style.background = 'var(--yellow)';
+
+    document.querySelectorAll('.chat-section').forEach(sec => {
+      sec.style.display = (type === 'all' || sec.dataset.section === type) ? 'block' : 'none';
+    });
+  }
+</script>
 {% endblock %}

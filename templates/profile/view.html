@@ -1,89 +1,457 @@
 {% extends "base.html" %}
-{% block title %}My Profile - Bookspace{% endblock %}
+{% block title %}{% if is_own_profile %}My Profile{% else %}@{{ user['username'] }}{% endif %} - Bookspace{% endblock %}
 
 {% block content %}
+{% set palette = ['blue', 'green', 'pink', 'yellow'] %}
+
 <div class="page-header">
-  <h2>My Profile</h2>
-  <a class="btn btn-primary" href="{{ url_for('profile.edit_profile') }}">Edit Profile</a>
+  <div>
+    <span class="hero-stamp-pill mb-2">BOOKSPACE READER PASS</span>
+    <h2 class="mb-0">{% if is_own_profile %}My Reader Profile{% else %}@{{ user['username'] }}'s Profile{% endif %}</h2>
+  </div>
+
+  <div class="d-flex flex-wrap gap-2">
+    {% if is_own_profile %}
+      <a class="btn btn-primary" href="{{ url_for('profile.edit_profile') }}">Edit Profile</a>
+    {% else %}
+      <a class="nb-btn nb-btn-sm bg-white" href="{{ url_for('renter.catalog') }}">&larr; Catalog</a>
+      {% if session.get('user_id') %}
+        <a class="nb-btn nb-btn-sm bg-white" href="{{ url_for('profile.view_profile') }}">My Profile &rarr;</a>
+      {% endif %}
+    {% endif %}
+  </div>
 </div>
 
-<div class="row g-4">
+<!-- 1. Kartu Identitas, Badge Bertingkat & Tombol Pertemanan -->
+<div class="row g-4 mb-5">
   <div class="col-md-4">
-    <div class="card text-center">
-      <div class="card-body p-4">
-        <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
-             style="width: 84px; height: 84px; font-size: 2.2rem; background: var(--green, #6BCB77); border: 2px solid #111;">
+    <div class="nb-box p-4 text-center h-100 d-flex flex-column justify-content-between" style="background: #FFFDF9;">
+      <div>
+        <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-3 fw-bold"
+             style="width: 84px; height: 84px; font-size: 2.2rem; background: var(--mint); border: 2.5px solid var(--ink);">
           {{ user['full_name'][0]|upper }}
         </div>
-        <h4 class="mb-0">{{ user['full_name'] }}</h4>
-        <div class="text-muted">@{{ user['username'] }}</div>
+        <h4 class="fw-bold mb-0">{{ user['full_name'] }}</h4>
+        <div class="font-mono-nb text-muted small mt-1">@{{ user['username'] }}</div>
+
+        <div class="d-flex flex-wrap justify-content-center gap-1 mt-3">
+          <span class="nb-tag tag-{{ tier_badge['color'] }}">★ {{ tier_badge['label'] }}</span>
+          {% for b in extra_badges %}
+            <span class="nb-tag tag-{{ b['color'] }}">✦ {{ b['label'] }}</span>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Tombol Add Friend / Chat jika membuka profil pembaca lain -->
+      <div class="mt-4 pt-3" style="border-top: 2px dashed rgba(24,24,27,0.25);">
+        {% if is_own_profile %}
+          <div class="font-mono-nb small text-muted">{{ tier_badge['tier'] }}</div>
+        {% elif not session.get('user_id') %}
+          <a class="nb-btn nb-btn-sm w-100 justify-content-center" style="background: var(--yellow);"
+             href="{{ url_for('auth.login') }}">Sign in to Add Friend</a>
+        {% elif friendship is none %}
+          <form method="post" action="{{ url_for('profile.send_friend_request', username=user['username']) }}">
+            <button class="nb-btn nb-btn-sm w-100 justify-content-center" style="background: var(--yellow);" type="submit">
+              + Add Friend
+            </button>
+          </form>
+        {% elif friendship['status'] == 'pending' %}
+          {% if friendship['requester_id'] == session['user_id'] %}
+            <div class="mb-2"><span class="nb-tag tag-yellow">Friend Request Sent</span></div>
+            <form method="post" action="{{ url_for('profile.respond_friend_request', friendship_id=friendship['id']) }}">
+              <input type="hidden" name="action" value="decline">
+              <input type="hidden" name="next_username" value="{{ user['username'] }}">
+              <button class="nb-btn nb-btn-sm bg-white w-100 justify-content-center" type="submit">Cancel Request</button>
+            </form>
+          {% else %}
+            <div class="d-flex gap-2">
+              <form class="flex-grow-1" method="post" action="{{ url_for('profile.respond_friend_request', friendship_id=friendship['id']) }}">
+                <input type="hidden" name="action" value="accept">
+                <input type="hidden" name="next_username" value="{{ user['username'] }}">
+                <button class="btn btn-success btn-sm w-100" type="submit">✓ Accept</button>
+              </form>
+              <form method="post" action="{{ url_for('profile.respond_friend_request', friendship_id=friendship['id']) }}">
+                <input type="hidden" name="action" value="decline">
+                <input type="hidden" name="next_username" value="{{ user['username'] }}">
+                <button class="btn btn-outline-danger btn-sm" type="submit">Decline</button>
+              </form>
+            </div>
+          {% endif %}
+        {% elif friendship['status'] == 'accepted' %}
+          <a class="nb-btn nb-btn-sm w-100 justify-content-center mb-2" style="background: var(--mint);"
+             href="{{ url_for('chat.dm_room', username=user['username']) }}">
+            💬 Chat About Books &rarr;
+<form method="post" action="{{ url_for('profile.respond_friend_request', friendship_id=friendship['id']) }}"
+                data-confirm="Remove @{{ user['username'] }} from your friends?"
+                onsubmit="return confirm(this.dataset.confirm);">
+            <input type="hidden" name="action" value="decline">
+            <input type="hidden" name="next_username" value="{{ user['username'] }}">
+            <button class="btn btn-sm btn-outline-secondary w-100" type="submit">✓ Friends (Unfriend)</button>
+          </form>
+        {% endif %}
       </div>
     </div>
   </div>
 
   <div class="col-md-8">
-    <div class="card mb-3">
-      <div class="card-body p-4">
-        <h5>About me</h5>
-        <p class="mb-0">{{ user['bio'] or 'No bio yet.' }}</p>
-      </div>
-    </div>
-
-    <div class="card mb-3">
-      <div class="card-body p-4">
-        <dl class="row mb-0">
-          <dt class="col-sm-4 text-muted fw-normal">Email</dt>
-          <dd class="col-sm-8">
-            {{ user['email'] }}
-            {% if user['is_verified'] %}
-              <span class="tag tag-green ms-2">Verified</span>
-            {% else %}
-              <span class="tag tag-yellow ms-2">Not verified</span>
-              <a class="ms-2" href="{{ url_for('profile.verify_email') }}">Verify now</a>
-            {% endif %}
-          </dd>
-
-          <dt class="col-sm-4 text-muted fw-normal">City</dt>
-          <dd class="col-sm-8">{{ user['city'] or '-' }}</dd>
-
-          <dt class="col-sm-4 text-muted fw-normal">Member since</dt>
-          <dd class="col-sm-8">{{ user['created_at'][:10] }}</dd>
-
-          <dt class="col-sm-4 text-muted fw-normal">Books</dt>
-          <dd class="col-sm-8 mb-0">{{ book_count }}</dd>
-        </dl>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-body p-4">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-          <h5 class="mb-0">Reviews from other users</h5>
-          {% if rating['total'] %}
-            <span class="tag tag-green">{{ "%.1f"|format(rating['average']) }} / 5 ({{ rating['total'] }})</span>
-          {% endif %}
+    <!-- Statistik Komunitas -->
+    <div class="row g-2 mb-3">
+      <div class="col-6 col-sm-3">
+        <div class="stat-tile text-center">
+          <div class="stat-number">{{ total_read }}</div>
+          <div class="small text-muted fw-bold">Books Read</div>
         </div>
+      </div>
+      <div class="col-6 col-sm-3">
+        <div class="stat-tile text-center">
+          <div class="stat-number">{{ friends|length }}</div>
+          <div class="small text-muted fw-bold">Friends</div>
+        </div>
+      </div>
+      <div class="col-6 col-sm-3">
+        <div class="stat-tile text-center">
+          <div class="stat-number">{{ book_count }}</div>
+          <div class="small text-muted fw-bold">On Shelf</div>
+        </div>
+      </div>
+      <div class="col-6 col-sm-3">
+        <div class="stat-tile text-center">
+          <div class="stat-number">{{ shared_count }}</div>
+          <div class="small text-muted fw-bold">Shared</div>
+        </div>
+      </div>
+    </div>
 
-        {% if received %}
-          {% for r in received %}
-            <div class="{% if not loop.last %}border-bottom pb-3 mb-3{% endif %}">
-              <div class="d-flex justify-content-between">
-                <strong>@{{ r['reviewer_name'] }}</strong>
-                <span class="tag tag-yellow">{{ r['rating'] }} / 5</span>
-              </div>
-              {% if r['created_at'] %}
-                <small class="text-muted">{{ r['created_at'][:10] }}</small>
-              {% endif %}
-              {% if r['comment'] %}
-                <p class="mb-0 mt-1">{{ r['comment'] }}</p>
-              {% endif %}
-            </div>
-          {% endfor %}
+    <!-- Progres Badge Bertingkat (1 / 3 / 5 Buku) -->
+    <div class="p-3 rounded-3 mb-3" style="background: #FEF9C3; border: 2px solid var(--ink);">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 font-mono-nb small fw-bold">
+        <span>BADGE TIER: {{ tier_badge['label']|upper }}</span>
+        <span>1: Page Turner &bull; 3: Bookworm &bull; 5: Library Legend</span>
+      </div>
+      <div class="small mt-1">
+        {% if next_milestone %}
+          Log <strong>{{ next_milestone['remaining'] }}</strong> more book{% if next_milestone['remaining'] > 1 %}s{% endif %}
+          to unlock <strong>{{ next_milestone['next_label'] }}</strong>!
         {% else %}
-          <p class="text-muted mb-0">No reviews yet.</p>
+          Highest reading milestone unlocked!
         {% endif %}
       </div>
     </div>
+
+    <!-- Bio & Info Akun -->
+    <div class="nb-box p-4" style="background: #FFFDF9;">
+      <h5 class="fw-bold">About me</h5>
+      <p class="mb-3">{{ user['bio'] or 'No bio yet.' }}</p>
+
+      <dl class="row mb-0 small">
+        {% if is_own_profile %}
+        <dt class="col-sm-4 text-muted fw-normal">Email</dt>
+        <dd class="col-sm-8">
+          {{ user['email'] }}
+          {% if user['is_verified'] %}
+            <span class="tag tag-green ms-2">Verified</span>
+          {% else %}
+            <span class="tag tag-yellow ms-2">Not verified</span>
+            <a class="ms-2" href="{{ url_for('profile.verify_email') }}">Verify now</a>
+          {% endif %}
+        </dd>
+        {% endif %}
+
+        <dt class="col-sm-4 text-muted fw-normal">City</dt>
+        <dd class="col-sm-8">{{ user['city'] or '-' }}</dd>
+
+        <dt class="col-sm-4 text-muted fw-normal">Member since</dt>
+        <dd class="col-sm-8 mb-0">{{ user['created_at'][:10] }}</dd>
+      </dl>
+    </div>
   </div>
 </div>
+
+<!-- 2. Lingkaran Pertemanan Pembaca (Reader Friends) -->
+<section class="mb-5">
+  <div class="page-header">
+    <div>
+      <span class="nb-tag tag-pink mb-2">Reading Circle</span>
+      <h2>Reader Friends ({{ friends|length }})</h2>
+    </div>
+  </div>
+
+  {% if is_own_profile and incoming_friend_requests %}
+  <div class="nb-box p-3 mb-4" style="background: #FEF9C3;">
+    <div class="font-mono-nb small fw-bold mb-2">INCOMING FRIEND REQUESTS ({{ incoming_friend_requests|length }})</div>
+    <div class="d-flex flex-wrap gap-3">
+      {% for req in incoming_friend_requests %}
+      <div class="p-2 px-3 bg-white rounded-3 d-flex align-items-center gap-2" style="border: 2px solid var(--ink);">
+        <a class="nb-reader-link" href="{{ url_for('profile.public_profile', username=req['username']) }}">
+          @{{ req['username'] }}
+        </a>
+        <form method="post" action="{{ url_for('profile.respond_friend_request', friendship_id=req['friendship_id']) }}">
+          <input type="hidden" name="action" value="accept">
+          <button class="btn btn-sm btn-success" type="submit">Accept</button>
+        </form>
+        <form method="post" action="{{ url_for('profile.respond_friend_request', friendship_id=req['friendship_id']) }}">
+          <input type="hidden" name="action" value="decline">
+          <button class="btn btn-sm btn-outline-danger" type="submit">Decline</button>
+        </form>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  {% if friends %}
+  <div class="row g-3 mb-3">
+    {% for f in friends %}
+    <div class="col-sm-6 col-md-4 col-lg-3">
+      <div class="nb-box p-3 h-100 d-flex flex-column justify-content-between gap-2" style="background: #FFFDF9;">
+        <div>
+          <a class="nb-reader-link fs-5" href="{{ url_for('profile.public_profile', username=f['username']) }}">
+            @{{ f['username'] }}
+          </a>
+          <div class="small text-muted mt-1">{{ f['city'] or 'Bookspace Reader' }}</div>
+        </div>
+        {% if is_own_profile %}
+        <a class="nb-btn nb-btn-sm mt-2 justify-content-between" style="background: var(--mint);"
+           href="{{ url_for('chat.dm_room', username=f['username']) }}">
+          <span>💬 Message</span>
+          <span>&rarr;</span>
+        </a>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="nb-box p-4 text-center mb-3">
+    <p class="text-muted mb-0">No reader friends connected yet.</p>
+  </div>
+  {% endif %}
+
+  {% if is_own_profile and discover_readers %}
+  <div class="p-3 rounded-3 mt-3" style="background: var(--bg-paper); border: 2px dashed var(--ink);">
+    <div class="font-mono-nb small fw-bold mb-2">DISCOVER FELLOW READERS</div>
+    <div class="d-flex flex-wrap gap-2">
+      {% for u in discover_readers %}
+      <a class="nb-btn nb-btn-sm bg-white" href="{{ url_for('profile.public_profile', username=u['username']) }}">
+        <span>@{{ u['username'] }}{% if u['city'] %} ({{ u['city'] }}){% endif %}</span>
+        <span>&rarr;</span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</section>
+
+<!-- 3. Daftar Buku yang Pernah Dibaca (Reading Log) -->
+<section class="mb-5">
+  <div class="page-header">
+    <div>
+      <span class="nb-tag tag-blue mb-2">Reading Passport</span>
+      <h2>Books Read ({{ total_read }})</h2>
+    </div>
+  </div>
+
+  {% if is_own_profile %}
+  <div class="nb-box p-4 mb-4" style="background: #FFFDF9;">
+    <h5 class="fw-bold mb-3">+ Log a Book You've Read</h5>
+    <form method="post" action="{{ url_for('profile.add_reading_log') }}">
+      <div class="row g-3">
+        <div class="col-md-4">
+          <label class="form-label" for="log_title">Book Title *</label>
+          <input class="form-control" id="log_title" name="title" type="text" placeholder="e.g. Laut Bercerita" required>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label" for="log_author">Author *</label>
+          <input class="form-control" id="log_author" name="author" type="text" placeholder="e.g. Leila S. Chudori" required>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label" for="log_category">Genre</label>
+          <select class="form-select" id="log_category" name="category">
+            <option value="Fiction">Fiction</option>
+            <option value="Non-Fiction">Non-Fiction</option>
+            <option value="Comics">Comics</option>
+            <option value="Textbooks">Textbooks</option>
+            <option value="Others">Others</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label" for="log_rating">Rating</label>
+          <select class="form-select" id="log_rating" name="rating">
+            <option value="5">★★★★★ (5)</option>
+            <option value="4">★★★★ (4)</option>
+            <option value="3">★★★ (3)</option>
+            <option value="2">★★ (2)</option>
+            <option value="1">★ (1)</option>
+          </select>
+        </div>
+        <div class="col-md-9">
+          <label class="form-label" for="log_note">Short Thought / Favorite Quote (Optional)</label>
+          <input class="form-control" id="log_note" name="note" type="text" maxlength="200"
+                 placeholder="One line about why you loved or finished this book...">
+        </div>
+        <div class="col-md-3 d-flex align-items-end">
+          <button class="btn btn-success w-100" type="submit">Add to Reading Log</button>
+        </div>
+      </div>
+    </form>
+  </div>
+  {% endif %}
+
+  {% if reading_list %}
+  <div class="nb-library-card">
+    <div class="nb-library-card-head">
+      <span class="font-mono-nb fw-bold">COMPLETED READING LOG</span>
+      <span class="nb-tag tag-white">{{ tier_badge['label'] }}</span>
+    </div>
+    {% for item in reading_list %}
+    <div class="nb-stamp-row">
+      <div class="flex-grow-1">
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <span class="nb-tag tag-yellow" style="font-size: 0.7rem;">{{ item['category'] }}</span>
+          {% if item['book_id'] %}
+            <a class="nb-reader-link fs-6" href="{{ url_for('renter.book_detail', book_id=item['book_id']) }}">
+              {{ item['title'] }}
+            </a>
+          {% else %}
+            <strong class="fs-6">{{ item['title'] }}</strong>
+          {% endif %}
+          <span class="text-muted small">by {{ item['author'] }}</span>
+          {% if item['rating'] %}
+            <span class="font-mono-nb small fw-bold">({{ item['rating'] }}/5 ★)</span>
+          {% endif %}
+        </div>
+        {% if item['note'] %}
+          <div class="nb-margin-note">“{{ item['note'] }}”</div>
+        {% endif %}
+      </div>
+
+      <div class="d-flex align-items-center gap-2">
+        {% if item['source'] == 'bookspace' %}
+          <span class="nb-stamp-seal" style="background: var(--mint);">BOOKSPACE LOAN</span>
+        {% else %}
+          <span class="nb-stamp-seal" style="background: var(--blue);">PERSONAL LOG</span>
+        {% endif %}
+
+        {% if is_own_profile and item['source'] == 'manual' and item['log_id'] %}
+        <form method="post" action="{{ url_for('profile.delete_reading_log', log_id=item['log_id']) }}"
+              onsubmit="return confirm('Remove this book from your reading log?');">
+          <button class="btn btn-sm btn-outline-danger" type="submit" title="Remove">×</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="nb-box p-4 text-center">
+    <h5>No books logged yet</h5>
+    <p class="text-muted mb-0">
+      {% if is_own_profile %}
+        Use the form above to add books you've read and unlock your first badge!
+      {% else %}
+        @{{ user['username'] }} hasn't logged any finished books yet.
+      {% endif %}
+    </p>
+  </div>
+  {% endif %}
+</section>
+
+<!-- 4. Rak Buku yang Dibagikan (Lending Shelf) -->
+<section class="mb-5">
+  <div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-3">
+    <div>
+      <span class="nb-tag tag-yellow mb-2">Lending Shelf</span>
+      <h2 class="mb-0">Books on Shelf ({{ book_count }})</h2>
+    </div>
+    {% if is_own_profile %}
+      <a class="nb-btn nb-btn-sm" style="background: var(--yellow);" href="{{ url_for('owner.add_book') }}">
+        <span>+ Add Book to Shelf</span>
+      </a>
+    {% endif %}
+  </div>
+
+  {% if shelf_books %}
+  <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
+    {% for book in shelf_books %}
+    <div class="col">
+      <div class="nb-box overflow-hidden h-100 d-flex flex-column justify-content-between" style="background: #FFFDF9;">
+        <div>
+          <div class="px-3 py-2 d-flex justify-content-between align-items-center cover-{{ palette[book['id'] % 4] }}"
+               style="border-bottom: 2px solid var(--ink);">
+            <span class="nb-tag tag-white" style="font-size: 0.68rem;">{{ book['category'] }}</span>
+            {% if book['status'] == 'available' %}
+              <span class="nb-tag tag-green" style="font-size: 0.68rem;">Ready</span>
+            {% else %}
+              <span class="nb-tag tag-pink" style="font-size: 0.68rem;">Borrowed</span>
+            {% endif %}
+          </div>
+
+          <div class="p-3">
+            <h5 class="fw-bold mb-1">{{ book['title'] }}</h5>
+            <div class="small text-muted">{{ book['author'] }}</div>
+          </div>
+        </div>
+
+        <div class="px-3 pb-3">
+          <div class="d-flex justify-content-between align-items-center pt-2"
+               style="border-top: 1.5px dashed rgba(24, 24, 27, 0.35);">
+            <span class="font-mono-nb small fw-bold">
+              {% if book['price_per_week'] == 0 %}FREE{% else %}Rp {{ '{:,}'.format(book['price_per_week']).replace(',', '.') }}/wk{% endif %}
+            </span>
+            <a class="nb-btn nb-btn-sm bg-white" href="{{ url_for('renter.book_detail', book_id=book['id']) }}">
+              Open &rarr;
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="nb-box p-4 text-center" style="background: #FFFDF9;">
+    <p class="text-muted mb-0">No books listed on this shelf yet.</p>
+  </div>
+  {% endif %}
+</section>
+
+<!-- 5. Ulasan Reputasi Antar Anggota (Peer Reviews) -->
+<section>
+  <div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-3">
+    <div>
+      <span class="nb-tag tag-green mb-2">Community Trust</span>
+      <h2 class="mb-0">Member Reviews ({{ rating['total'] or 0 }})</h2>
+      <p class="text-muted small mb-0 mt-1">Feedback from fellow readers after borrowing or lending books</p>
+    </div>
+    {% if rating['total'] %}
+      <span class="nb-tag tag-green fs-6">★ {{ "%.1f"|format(rating['average']) }} / 5.0</span>
+    {% endif %}
+  </div>
+
+  {% if received %}
+  <div class="row row-cols-1 row-cols-md-2 g-3">
+    {% for r in received %}
+    <div class="col">
+      <div class="nb-box p-4 h-100" style="background: #FFFDF9;">
+        <div class="d-flex justify-content-between align-items-center mb-1">
+          <a class="nb-reader-link" href="{{ url_for('profile.public_profile', username=r['reviewer_name']) }}">
+            @{{ r['reviewer_name'] }}
+          </a>
+          <span class="nb-tag tag-yellow">{{ r['rating'] }} / 5 ★</span>
+        </div>
+        {% if r['created_at'] %}
+          <div class="font-mono-nb small text-muted mb-2">{{ r['created_at'][:10] }}</div>
+        {% endif %}
+        {% if r['comment'] %}
+          <p class="mb-0">“{{ r['comment'] }}”</p>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="nb-box p-4 text-center" style="background: #FFFDF9;">
+    <p class="text-muted mb-0">No member reviews yet.</p>
+  </div>
+  {% endif %}
+</section>
 {% endblock %}

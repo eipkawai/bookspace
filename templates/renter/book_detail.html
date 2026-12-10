@@ -89,8 +89,9 @@
                     <div class="p-3 rounded-3 h-100" style="background: var(--bg-paper); border: 2px solid var(--ink);">
                         <div class="font-mono-nb text-uppercase text-muted fw-bold" style="font-size: 0.7rem;">Shared by</div>
                         <div class="fw-bold mt-1">
+                            <!-- LOKASI 1: Link profil pemilik buku -->
                             <a class="nb-reader-link"
-                               href="{{ url_for('renter.reader_profile', username=book['owner_name']) }}">
+                               href="{{ url_for('profile.public_profile', username=book['owner_name']) }}">
                                 @{{ book['owner_name'] }}
                             </a>
                             {% if book['owner_city'] %} &bull; <span class="text-muted">{{ book['owner_city'] }}</span>{% endif %}
@@ -163,8 +164,9 @@
             <div class="flex-grow-1">
                 <div class="d-flex flex-wrap align-items-center gap-2">
                     <span class="font-mono-nb fw-bold text-muted">#{{ '%02d' % s['stamp_no'] }}</span>
+                    <!-- LOKASI 2: Link profil pembaca sebelumnya -->
                     <a class="nb-reader-link"
-                       href="{{ url_for('renter.reader_profile', username=s['borrower_name']) }}">
+                       href="{{ url_for('profile.public_profile', username=s['borrower_name']) }}">
                         @{{ s['borrower_name'] }}
                     </a>
                     {% if s['borrower_city'] %}
