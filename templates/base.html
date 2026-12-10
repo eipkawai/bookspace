@@ -59,11 +59,21 @@
                     </ul>
                 </div>
 
-                <a class="nb-link {% if is_owner_dash %}active{% endif %}"
-                   href="{{ url_for('owner.dashboard') }}">Owner Dashboard</a>
+<a class="nb-link {% if is_owner_dash %}active{% endif %}"
+                   href="{{ url_for('owner.dashboard') }}">
+                    <span>Owner Dashboard</span>
+                    {% if incoming_request_count and incoming_request_count > 0 %}
+                        <span class="nb-notif-circle">{{ incoming_request_count }}</span>
+                    {% endif %}
+                </a>
 
                 <a class="nb-link {% if request.endpoint and request.endpoint.startswith('chat.') %}active{% endif %}"
-                   href="{{ url_for('chat.conversations') }}">Messages</a>
+                   href="{{ url_for('chat.conversations') }}">
+                    <span>Messages</span>
+                    {% if unread_message_count and unread_message_count > 0 %}
+                        <span class="nb-notif-circle">{{ unread_message_count }}</span>
+                    {% endif %}
+                </a>
                 {% endif %}
             </nav>
 

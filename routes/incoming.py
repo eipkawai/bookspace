@@ -6,6 +6,20 @@ from helpers import login_required
 incoming_bp = Blueprint("incoming", __name__, url_prefix="/incoming")
 
 
+def is_transaction_paid(row):
+    """Mengembalikan True jika transaksi gratis atau sudah dibayar."""
+    if row["total_price"] == 0:
+        return True
+    keys = row.keys()
+    if "payment_status" in keys:
+        return row["payment_status"] == "paid"
+    if "is_paid" in keys:
+        return bool(row["is_paid"])
+    if "payment_method" in keys:
+        return bool(row["payment_method"])
+    return False
+
+
 @incoming_bp.route("/")
 @login_required
 def list_requests():
@@ -36,11 +50,14 @@ def list_requests():
 
     pending = [row for row in rows if row["status"] == "pending"]
     handled = [row for row in rows if row["status"] != "pending"]
+    paid_ids = {row["id"] for row in rows if is_transaction_paid(row)}
+
     return render_template(
         "incoming/requests.html",
         pending=pending,
         handled=handled,
         pending_extensions=pending_extensions,
+        paid_ids=paid_ids,
     )
 
 
@@ -71,7 +88,6 @@ def approve(transaction_id):
         flash("This book is no longer available.", "danger")
         return redirect(url_for("incoming.list_requests"))
 
-    # Tiga perubahan ini disimpan sekaligus lewat satu commit
     conn.execute(
         "UPDATE transactions SET status = 'approved' WHERE id = ?",
         (transaction_id,),
@@ -80,7 +96,6 @@ def approve(transaction_id):
         "UPDATE books SET status = 'borrowed' WHERE id = ?",
         (transaction["book_id"],),
     )
-    # Permintaan lain yang masih menunggu untuk buku yang sama otomatis ditolak
     conn.execute(
         "UPDATE transactions SET status = 'rejected' "
         "WHERE book_id = ? AND status = 'pending' AND id <> ?",
@@ -113,6 +128,7 @@ def reject(transaction_id):
     flash("Request rejected.", "info")
     return redirect(url_for("incoming.list_requests"))
 
+
 @incoming_bp.route("/<int:transaction_id>/handover", methods=["POST"])
 @login_required
 def confirm_handover(transaction_id):
@@ -127,6 +143,11 @@ def confirm_handover(transaction_id):
         flash("Transaction not found or not ready for handover.", "danger")
         return redirect(url_for("incoming.list_requests"))
 
+    if not is_transaction_paid(transaction):
+        conn.close()
+        flash("Cannot confirm handover yet. The borrower must complete payment first.", "danger")
+        return redirect(url_for("incoming.list_requests"))
+
     conn.execute(
         "UPDATE transactions SET status = 'ongoing' WHERE id = ?",
         (transaction_id,),
@@ -135,6 +156,7 @@ def confirm_handover(transaction_id):
     conn.close()
     flash("Book handover confirmed. Borrowing is now ongoing.", "success")
     return redirect(url_for("incoming.list_requests"))
+
 
 @incoming_bp.route("/<int:transaction_id>/return", methods=["POST"])
 @login_required
@@ -150,7 +172,6 @@ def confirm_return(transaction_id):
         flash("Transaction not found or not currently ongoing.", "danger")
         return redirect(url_for("incoming.list_requests"))
 
-    # Ubah transaksi jadi completed DAN kembalikan status buku jadi available sekaligus
     conn.execute(
         "UPDATE transactions SET status = 'completed' WHERE id = ?",
         (transaction_id,),
@@ -163,6 +184,7 @@ def confirm_return(transaction_id):
     conn.close()
     flash("Book return confirmed! The book is available again.", "success")
     return redirect(url_for("incoming.list_requests"))
+
 
 @incoming_bp.route("/extensions/<int:extension_id>/approve", methods=["POST"])
 @login_required

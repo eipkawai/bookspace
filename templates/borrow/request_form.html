@@ -3,54 +3,88 @@
 {% block title %}Request to Borrow - Bookspace{% endblock %}
 
 {% block content %}
-{% set palette = ['pink', 'green', 'yellow', 'blue'] %}
+{% set palette = ['blue', 'green', 'pink', 'yellow'] %}
+
+<div class="mb-3">
+    <a class="nb-btn nb-btn-sm bg-white" href="{{ url_for('renter.book_detail', book_id=book['id']) }}">&larr; Back to Book</a>
+</div>
 
 <div class="page-header">
     <h2>Request to Borrow</h2>
 </div>
 
-<div class="row g-4">
-    <div class="col-md-4">
-        <div class="card">
-            <div class="card-body d-flex flex-column gap-3">
-                <div class="cover cover-{{ palette[book['id'] % 4] }}">{{ book['title'][0]|upper }}</div>
+<div class="row g-4 align-items-stretch">
+    <!-- Kolom Kiri: Kartu Ringkasan Buku (Opsi 3) -->
+    <div class="col-md-5 col-lg-4">
+        <div class="nb-box p-4 h-100 d-flex flex-column gap-3">
+            <div class="book-cover-wrap cover-{{ palette[book['id'] % 4] }}">
                 <div>
-                    <h5 class="mb-1">{{ book['title'] }}</h5>
-                    <div class="text-muted small">{{ book['author'] }}</div>
+                    <span class="nb-tag tag-white">{{ book['category'] or 'Book' }}</span>
                 </div>
-                <div class="text-muted small">Owner: {{ book['owner_name'] }}</div>
-                <div class="price">
-                    {% if book['price_per_week'] == 0 %}Free{% else %}Rp {{ '{:,}'.format(book['price_per_week']).replace(',', '.') }} / week{% endif %}
+
+                <div class="my-auto py-2">
+                    <div class="font-display fw-bold fs-4 lh-sm">{{ book['title'] }}</div>
+                    {% if book['author'] %}
+                    <div class="small fw-bold opacity-75 mt-1">{{ book['author'] }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="d-flex align-items-center justify-content-between gap-2">
+                    <span class="cover-owner-pill">@{{ book['owner_name'] }}</span>
+                    <span class="price-sticker">
+                        {% if book['price_per_week'] == 0 %}FREE{% else %}Rp {{ '{:,}'.format(book['price_per_week']).replace(',', '.') }}/wk{% endif %}
+                    </span>
+                </div>
+            </div>
+
+            <div class="stat-tile mt-auto" style="background: var(--bg-paper);">
+                <div class="font-mono-nb text-uppercase text-muted fw-bold" style="font-size: 0.7rem;">Weekly Rate</div>
+                <div class="font-mono-nb fw-bold fs-5 mt-1">
+                    {% if book['price_per_week'] == 0 %}
+                        Free
+                    {% else %}
+                        Rp {{ '{:,}'.format(book['price_per_week']).replace(',', '.') }} <span class="fs-6 fw-normal text-muted">/ week</span>
+                    {% endif %}
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="col-md-8">
-        <div class="card">
-            <div class="card-body p-4">
-                <form method="post" id="borrow-form" data-price="{{ book['price_per_week'] }}">
-                    <div class="mb-3">
-                        <label class="form-label" for="duration_weeks">Borrowing duration</label>
-                        <select class="form-select" id="duration_weeks" name="duration_weeks">
-                            {% for w in range(1, max_weeks + 1) %}
-                            <option value="{{ w }}">{{ w }} week{% if w > 1 %}s{% endif %}</option>
-                            {% endfor %}
-                        </select>
-                    </div>
+    <!-- Kolom Kanan: Form Durasi & Total Harga -->
+    <div class="col-md-7 col-lg-8">
+        <div class="nb-box p-4 h-100 d-flex flex-column" style="background: #FFFDF9;">
+            <form method="post" id="borrow-form" data-price="{{ book['price_per_week'] }}" class="d-flex flex-column h-100">
+                <div class="mb-4">
+                    <label class="font-mono-nb text-uppercase text-muted fw-bold mb-2 d-block" style="font-size: 0.75rem;" for="duration_weeks">
+                        Borrowing duration
+                    </label>
+                    <select class="form-select font-mono-nb fw-bold" id="duration_weeks" name="duration_weeks">
+                        {% for w in range(1, max_weeks + 1) %}
+                        <option value="{{ w }}">{{ w }} week{% if w > 1 %}s{% endif %}</option>
+                        {% endfor %}
+                    </select>
+                </div>
 
-                    <div class="card mb-4">
-                        <div class="card-body d-flex justify-content-between align-items-center">
-                            <span class="fw-bold">Total price</span>
-                            <span class="price fs-4" id="total-price"></span>
-                        </div>
+                <div class="p-3 rounded-3 mb-4 d-flex justify-content-between align-items-center"
+                     style="background: var(--bg-paper); border: 2px solid var(--ink);">
+                    <div>
+                        <div class="font-mono-nb text-uppercase text-muted fw-bold" style="font-size: 0.7rem;">Estimated Total</div>
+                        <div class="fw-bold">Total price</div>
                     </div>
+                    <span class="font-mono-nb fw-bold fs-4 px-3 py-1 rounded-2"
+                          style="background: var(--yellow); border: 2px solid var(--ink);"
+                          id="total-price"></span>
+                </div>
 
-                    <button class="btn btn-primary" type="submit">Send Request</button>
-                    <a class="btn btn-outline-primary ms-2"
+                <div class="d-flex flex-wrap gap-2 pt-3 mt-auto" style="border-top: 2px solid var(--ink);">
+                    <button class="nb-btn" style="background: var(--yellow);" type="submit">
+                        <span>Send Request</span>
+                        <span>&rarr;</span>
+                    </button>
+                    <a class="nb-btn bg-white"
                        href="{{ url_for('renter.book_detail', book_id=book['id']) }}">Cancel</a>
-                </form>
-            </div>
+                </div>
+            </form>
         </div>
     </div>
 </div>

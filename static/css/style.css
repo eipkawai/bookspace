@@ -1,15 +1,18 @@
 /* Bookspace — Indie Bookstore Neo-Brutalism */
 
 :root {
-    --bg-paper: #FAF8F3;
-    --ink: #111111;
-    --muted: #525252;
-    --mint: #6BCB77;
-    --yellow: #FFD93D;
-    --pink: #FF8FB1;
-    --blue: #72C1F5;
+    --bg-paper: #F7F3EB;
+    --ink: #18181B;
+    --muted: #52525B;
+    --mint: #9AE6B4;       /* Mint pastel cerah */
+    --green: #9AE6B4;
+    --yellow: #FFD93D;     /* Kuning cerah khas Bookspace */
+    --pink: #FF90E8;       /* Bubblegum pink pastel */
+    --blue: #90CDF4;       /* Sky blue pastel */
+    --lavender: #DDD6FE;   /* Lavender lembut */
     --cream: #FFFDF9;
     --subtle: #F1EFE9;
+    --crimson: #DC2626;
 }
 
 * {
@@ -18,14 +21,11 @@
 
 /* ---------- Base & Dot-Grid Paper ---------- */
 body {
-    background-color: var(--bg-paper);
-    color: var(--ink);
-    font-family: "DM Sans", system-ui, sans-serif;
-    background-image: radial-gradient(#11111115 1px, transparent 1px);
+    background-color: var(--bg-paper, #F7F3EA);
+    background-image: radial-gradient(rgba(24, 24, 27, 0.16) 1.25px, transparent 1.25px);
     background-size: 20px 20px;
-    margin: 0;
+    color: var(--ink);
 }
-
 h1, h2, h3, h4, h5, h6, .font-display {
     font-family: "Space Grotesk", sans-serif;
     font-weight: 700;
@@ -714,4 +714,681 @@ a { color: var(--ink); }
     font-size: 0.7rem;
     font-weight: 700;
     color: var(--ink);
+}
+
+/* ==========================================================================
+   LANDING PAGE — BEST OF BOTH WORLDS (HERO DECK, SHELVES & TACTILE MOTION)
+   ========================================================================== */
+
+:root {
+    --lavender: #DDD6FE;
+    --crimson: #DC2626;
+}
+
+/* Pause ticker saat disorot */
+.ticker-wrap:hover .ticker-track {
+    animation-play-state: paused;
+}
+
+/* Clamp deskripsi 2 baris di kartu buku */
+.nb-desc-clamp {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: 0.86rem;
+    color: var(--muted);
+    line-height: 1.45;
+}
+
+/* Static tilted pink badge (reaktif saat hover) */
+.hero-stamp-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    background: var(--pink);
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    padding: 0.32rem 0.88rem;
+    font-family: "Space Mono", monospace;
+    font-size: 0.74rem;
+    font-weight: 700;
+    box-shadow: 3px 3px 0 var(--ink);
+    transform: rotate(-2deg);
+    transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1),
+                box-shadow 0.16s ease;
+    cursor: default;
+}
+
+.hero-stamp-pill:hover {
+    transform: rotate(0deg) translate(-1px, -1px);
+    box-shadow: 4px 4px 0 var(--ink);
+}
+
+/* Marker highlight underline pada judul hero */
+.marker-highlight {
+    position: relative;
+    display: inline-block;
+    z-index: 1;
+}
+
+.marker-highlight::after {
+    content: "";
+    position: absolute;
+    left: -3px;
+    right: -3px;
+    bottom: 4px;
+    height: 14px;
+    background: var(--yellow);
+    border: 1.5px solid var(--ink);
+    border-radius: 4px;
+    z-index: -1;
+    transform: rotate(-0.8deg);
+}
+
+/* Hero Search Bar & Stat Pills */
+.nb-search-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    background: var(--cream);
+    border: 2px solid var(--ink);
+    border-radius: 14px;
+    padding: 0.44rem;
+    box-shadow: 4px 4px 0 var(--ink);
+    transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.nb-search-wrap:focus-within {
+    transform: translate(-1px, -1px);
+    box-shadow: 6px 6px 0 var(--ink);
+}
+
+.nb-search-input {
+    flex: 1 1 200px;
+    border: none;
+    background: transparent;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.nb-search-input:focus {
+    outline: none;
+}
+
+.hero-stat-pill {
+    background: var(--cream);
+    border: 2px solid var(--ink);
+    border-radius: 10px;
+    padding: 0.38rem 0.78rem;
+    box-shadow: 2px 2px 0 var(--ink);
+    font-family: "Space Mono", monospace;
+    font-size: 0.74rem;
+    font-weight: 700;
+}
+
+/* ---------- Hero Fanned 3-Book Deck + 3D Tilt ---------- */
+.deck-stage {
+    position: relative;
+    height: 360px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    perspective: 1050px;
+    user-select: none;
+}
+
+.deck-card {
+    position: absolute;
+    width: 232px;
+    height: 315px;
+    border: 2px solid var(--ink);
+    border-radius: 14px;
+    box-shadow: 5px 5px 0 var(--ink);
+    padding: 1.1rem 1.1rem 1.1rem 1.75rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    cursor: pointer;
+    overflow: hidden;
+    transform-style: preserve-3d;
+    transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.25s ease;
+}
+
+/* Double-line spine crease konsisten dengan book-cover-wrap */
+.deck-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 14px;
+    background: rgba(17, 17, 17, 0.14);
+    border-right: 2px solid var(--ink);
+    pointer-events: none;
+    z-index: 2;
+}
+
+.deck-card::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 17px;
+    width: 2px;
+    background: rgba(255, 255, 255, 0.55);
+    pointer-events: none;
+    z-index: 2;
+}
+
+.paper-sheen {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(
+        circle at var(--mx, 50%) var(--my, 30%),
+        rgba(255, 255, 255, 0.46) 0%,
+        rgba(255, 255, 255, 0) 64%
+    );
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    z-index: 1;
+}
+
+.tilt-surface:hover .paper-sheen {
+    opacity: 1;
+}
+
+.deck-card[data-slot="left"] {
+    transform: translateX(-58px) translateY(8px) rotate(-7deg);
+    z-index: 1;
+}
+
+.deck-card[data-slot="front"] {
+    transform: translateX(0px) translateY(-6px) rotate(0deg);
+    z-index: 3;
+    box-shadow: 6px 6px 0 var(--ink);
+}
+
+.deck-card[data-slot="right"] {
+    transform: translateX(58px) translateY(10px) rotate(7deg);
+    z-index: 2;
+}
+
+.deck-stage:hover .deck-card[data-slot="left"] {
+    transform: translateX(-100px) translateY(4px) rotate(-11deg);
+}
+
+.deck-stage:hover .deck-card[data-slot="right"] {
+    transform: translateX(100px) translateY(6px) rotate(11deg);
+}
+
+.deck-card[data-slot="front"].is-tilting {
+    transition: box-shadow 0.15s ease;
+}
+
+.checkout-slip {
+    background: var(--cream);
+    border: 2px solid var(--ink);
+    border-radius: 13px;
+    padding: 0.85rem 1.05rem;
+    box-shadow: 4px 4px 0 var(--ink);
+    max-width: 460px;
+    margin: 0 auto;
+}
+
+/* ---------- 5-Category Explorer Cards ---------- */
+.cover-lavender { background-color: var(--lavender); }
+
+.cat-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+    border: 2px solid var(--ink);
+    border-radius: 14px;
+    padding: 1.15rem;
+    box-shadow: 4px 4px 0 var(--ink);
+    color: var(--ink);
+    text-decoration: none;
+    transition: transform 0.15s cubic-bezier(0.2, 0.8, 0.2, 1),
+                box-shadow 0.15s ease;
+}
+
+.cat-card:hover {
+    color: var(--ink);
+    transform: translate(-3px, -4px) rotate(-1deg);
+    box-shadow: 7px 7px 0 var(--ink);
+}
+
+.cat-card:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 var(--ink);
+}
+
+.cat-icon-box {
+    width: 42px;
+    height: 42px;
+    background: #FFFFFF;
+    border: 2px solid var(--ink);
+    border-radius: 10px;
+    box-shadow: 2px 2px 0 var(--ink);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    transition: transform 0.16s ease;
+}
+
+.cat-card:hover .cat-icon-box {
+    transform: rotate(8deg) scale(1.06);
+}
+
+/* ---------- 3-Step Zine Cards ---------- */
+.zine-step-card:hover {
+    transform: translate(-2px, -3px);
+    box-shadow: 6px 6px 0 var(--ink);
+}
+
+.step-badge-num {
+    width: 44px;
+    height: 44px;
+    border-radius: 11px;
+    border: 2px solid var(--ink);
+    box-shadow: 3px 3px 0 var(--ink);
+    font-family: "Space Mono", monospace;
+    font-weight: 700;
+    font-size: 0.95rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.zine-step-card:hover .step-badge-num {
+    transform: rotate(-10deg) scale(1.08);
+}
+
+/* ---------- 3D Cover Tilt, Rubber Stamp & Entrance ---------- */
+.book-card-3d {
+    perspective: 950px;
+}
+
+.book-cover-wrap.is-tilting {
+    transition: none;
+}
+
+.nb-card-hover:hover .price-sticker {
+    transform: rotate(5.5deg) scale(1.05);
+}
+
+.rubber-stamp-overlay {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(-12deg) scale(1.85);
+    border: 3px solid var(--crimson);
+    background: rgba(255, 253, 249, 0.96);
+    color: var(--crimson);
+    font-family: "Space Mono", monospace;
+    font-weight: 700;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    padding: 0.28rem 0.65rem;
+    border-radius: 6px;
+    box-shadow: 2px 2px 0 var(--ink);
+    pointer-events: none;
+    opacity: 0;
+    z-index: 12;
+    white-space: nowrap;
+}
+
+.rubber-stamp-overlay.stamped {
+    animation: stamp-thud 0.65s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+}
+
+@keyframes stamp-thud {
+    0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) rotate(-16deg) scale(1.9);
+    }
+    25% {
+        opacity: 1;
+        transform: translate(-50%, -50%) rotate(-11deg) scale(0.95);
+    }
+    40% {
+        transform: translate(-50%, -50%) rotate(-12deg) scale(1);
+    }
+    100% {
+        opacity: 1;
+        transform: translate(-50%, -50%) rotate(-12deg) scale(1);
+    }
+}
+
+/* ---------- Risograph Pastel Gradients ---------- */
+
+/* 1. Sampul Buku (Tonal Paper Lighting) */
+.cover-blue {
+    background: linear-gradient(135deg, #BEE3F8 0%, #90CDF4 60%, #7CC0EE 100%);
+}
+.cover-green {
+    background: linear-gradient(135deg, #C6F6D5 0%, #9AE6B4 60%, #81D89F 100%);
+}
+.cover-pink {
+    background: linear-gradient(135deg, #FBB6CE 0%, #FF90E8 60%, #F47AD9 100%);
+}
+.cover-yellow {
+    background: linear-gradient(135deg, #FEF08A 0%, #FFD93D 60%, #F6C927 100%);
+}
+.cover-lavender {
+    background: linear-gradient(135deg, #EDE9FE 0%, #DDD6FE 60%, #C8BDFB 100%);
+}
+
+/* 2. Duotone Pastel untuk 5 Kartu Kategori */
+.cat-card.cover-blue {
+    background: linear-gradient(135deg, #90CDF4 0%, #B2F5EA 100%);
+}
+.cat-card.cover-green {
+    background: linear-gradient(135deg, #9AE6B4 0%, #FEF08A 100%);
+}
+.cat-card.cover-pink {
+    background: linear-gradient(135deg, #FF90E8 0%, #FBD38D 100%);
+}
+.cat-card.cover-yellow {
+    background: linear-gradient(135deg, #FFD93D 0%, #FED7E2 100%);
+}
+.cat-card.cover-lavender {
+    background: linear-gradient(135deg, #DDD6FE 0%, #BEE3F8 100%);
+}
+
+/* 3. Stabilo Hero & Panel Statistik Login */
+.marker-highlight::after {
+    background: linear-gradient(90deg, #FFD93D 0%, #9AE6B4 100%);
+}
+
+.stats-panel {
+    background: linear-gradient(145deg, #90CDF4 0%, #B7F0C8 100%);
+}
+
+/* ---------- Navbar Circular Notification Badge ---------- */
+.nb-notif-circle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 21px;
+    height: 21px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--pink);
+    color: var(--ink);
+    border: 1.5px solid var(--ink);
+    box-shadow: 1.5px 1.5px 0 var(--ink);
+    font-family: "Space Mono", monospace;
+    font-size: 0.7rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+/* ---------- Neo-Brutalist Checkout Receipt Ticket ---------- */
+.nb-receipt {
+    max-width: 480px;
+    margin: 0 auto;
+    background: #FFFDF9;
+    border: 2.5px solid var(--ink);
+    border-radius: 16px;
+    box-shadow: 6px 6px 0 var(--ink);
+    overflow: hidden;
+    position: relative;
+}
+
+.nb-receipt-header {
+    background: linear-gradient(135deg, #FEF08A 0%, #FFD93D 100%);
+    border-bottom: 2.5px solid var(--ink);
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.nb-receipt-brand {
+    font-family: "Space Mono", monospace;
+    font-weight: 700;
+    font-size: 0.85rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.nb-receipt-badge {
+    background: #FFFFFF;
+    border: 1.5px solid var(--ink);
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-family: "Space Mono", monospace;
+    font-size: 0.72rem;
+    font-weight: 700;
+}
+
+.nb-receipt-body {
+    padding: 22px 24px 18px;
+}
+
+.nb-receipt-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    padding: 9px 0;
+    border-bottom: 1.5px dashed rgba(24, 24, 27, 0.22);
+    font-size: 0.92rem;
+}
+
+.nb-receipt-row:last-of-type {
+    border-bottom: none;
+}
+
+.nb-receipt-label {
+    color: var(--muted);
+    font-family: "Space Mono", monospace;
+    font-size: 0.8rem;
+}
+
+.nb-receipt-value {
+    font-weight: 700;
+    text-align: right;
+}
+
+.nb-receipt-total {
+    margin-top: 12px;
+    padding: 12px 16px;
+    background: linear-gradient(135deg, #C6F6D5 0%, #9AE6B4 100%);
+    border: 2px solid var(--ink);
+    border-radius: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: "Space Mono", monospace;
+}
+
+/* Garis sobekan tiket + lekukan setengah lingkaran kiri & kanan */
+.nb-receipt-tear {
+    position: relative;
+    height: 24px;
+    display: flex;
+    align-items: center;
+}
+
+.nb-receipt-tear::after {
+    content: "";
+    width: 100%;
+    border-top: 2px dashed var(--ink);
+}
+
+.nb-receipt-notch-left,
+.nb-receipt-notch-right {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 2.5px solid var(--ink);
+    z-index: 2;
+}
+
+.nb-receipt-notch-left {
+    left: -14px;
+}
+
+.nb-receipt-notch-right {
+    right: -14px;
+}
+
+.nb-receipt-footer {
+    padding: 16px 24px 24px;
+    background: #FFFFFF;
+}
+
+.nb-receipt-barcode {
+    margin-top: 18px;
+    height: 30px;
+    width: 100%;
+    opacity: 0.85;
+    background: repeating-linear-gradient(
+        90deg,
+        var(--ink) 0px, var(--ink) 2px,
+        transparent 2px, transparent 5px,
+        var(--ink) 5px, var(--ink) 9px,
+        transparent 9px, transparent 11px,
+        var(--ink) 11px, var(--ink) 12px,
+        transparent 12px, transparent 16px
+    );
+}
+
+/* ---------- Logged-In Catalog Hero Typography ---------- */
+.nb-catalog-hero {
+    padding: 12px 0 8px;
+}
+
+.nb-catalog-pill {
+    display: inline-block;
+    background: var(--yellow);
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    padding: 6px 16px;
+    font-family: "Space Mono", monospace;
+    font-size: 0.82rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.nb-catalog-title {
+    font-size: clamp(2.2rem, 4.6vw, 3.4rem);
+    font-weight: 800;
+    line-height: 1.14;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+    margin: 0;
+}
+
+.nb-catalog-highlight {
+    display: inline-block;
+    background: var(--mint);
+    color: var(--ink);
+    border: 2.5px solid var(--ink);
+    border-radius: 10px;
+    padding: 2px 18px 8px;
+    margin-top: 6px;
+    transform: rotate(-1deg);
+}
+
+.nb-catalog-subtitle {
+    max-width: 630px;
+    margin-top: 18px;
+    margin-bottom: 0;
+    font-size: 1.05rem;
+    line-height: 1.6;
+    color: var(--muted);
+}
+
+/* ---------- Community Library Stamp Card & Reader Pass ---------- */
+.nb-library-card {
+    background: #FFFDF7;
+    border: 2.5px solid var(--ink);
+    border-radius: 16px;
+    box-shadow: 6px 6px 0 var(--ink);
+    overflow: hidden;
+}
+
+.nb-library-card-head {
+    background: var(--yellow);
+    border-bottom: 2.5px solid var(--ink);
+    padding: 14px 22px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.nb-library-card-sub {
+    background: #F6F1E3;
+    border-bottom: 2px dashed rgba(24, 24, 27, 0.35);
+    padding: 10px 22px;
+    font-family: "Space Mono", monospace;
+    font-size: 0.76rem;
+    color: var(--muted);
+}
+
+.nb-stamp-row {
+    padding: 16px 22px;
+    border-bottom: 1.5px dashed rgba(24, 24, 27, 0.25);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.nb-stamp-row:last-child {
+    border-bottom: none;
+}
+
+.nb-stamp-seal {
+    display: inline-block;
+    font-family: "Space Mono", monospace;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    padding: 3px 10px;
+    border: 2px solid var(--ink);
+    border-radius: 6px;
+    transform: rotate(-2deg);
+    text-transform: uppercase;
+}
+
+.nb-reader-link {
+    color: var(--ink);
+    text-decoration: none;
+    border-bottom: 2px solid var(--ink);
+    font-weight: 700;
+}
+
+.nb-reader-link:hover {
+    background: var(--yellow);
+}
+
+.nb-margin-note {
+    margin-top: 8px;
+    padding: 8px 12px;
+    background: #FFFFFF;
+    border-left: 3.5px solid var(--ink);
+    border-radius: 0 8px 8px 0;
+    font-size: 0.88rem;
+    font-style: italic;
 }

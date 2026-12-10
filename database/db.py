@@ -37,3 +37,17 @@ if __name__ == "__main__":
     print("Tabel yang berhasil dibuat:")
     for row in rows:
         print("-", row["name"])
+
+def ensure_message_read_column():
+    """Menambahkan kolom is_read pada tabel messages jika belum ada."""
+    conn = get_db_connection()
+    try:
+        conn.execute(
+            "ALTER TABLE messages ADD COLUMN is_read INTEGER NOT NULL DEFAULT 0"
+        )
+        conn.commit()
+    except sqlite3.OperationalError:
+        # Kolom is_read sudah ada, abaikan
+        pass
+    finally:
+        conn.close()
