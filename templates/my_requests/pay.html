@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Simulate Payment - Bookspace{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Simulated Payment</h2>
+    <a class="btn btn-outline-primary"
+       href="{{ url_for('my_requests.list_requests') }}">&larr; Back to My Requests</a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body p-4">
+                <h5 class="mb-3">Payment Summary</h5>
+                <dl class="row mb-4">
+                    <dt class="col-5 text-muted fw-normal">Book</dt>
+                    <dd class="col-7 fw-bold">{{ transaction['book_title'] }}</dd>
+
+                    <dt class="col-5 text-muted fw-normal">Owner</dt>
+                    <dd class="col-7">@{{ transaction['owner_name'] }}</dd>
+
+                    <dt class="col-5 text-muted fw-normal">Duration</dt>
+                    <dd class="col-7">{{ transaction['duration_weeks'] }} week{% if transaction['duration_weeks'] > 1 %}s{% endif %}</dd>
+
+                    <dt class="col-5 text-muted fw-normal">Total Amount</dt>
+                    <dd class="col-7 price fs-5 mb-0">
+                        Rp {{ '{:,}'.format(transaction['total_price']).replace(',', '.') }}
+                    </dd>
+                </dl>
+
+                <form method="post">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold" for="method">Select Payment Method</label>
+                        <select class="form-select" id="method" name="method" required>
+                            {% for m in methods %}
+                            <option value="{{ m }}">{{ m }}</option>
+                            {% endfor %}
+                        </select>
+                        <div class="form-text">
+                            This is a simulated checkout for Bookspace rental confirmation.
+                        </div>
+                    </div>
+                    <button class="btn btn-success w-100" type="submit">Confirm Simulated Payment</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

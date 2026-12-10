@@ -66,6 +66,49 @@
 {% endif %}
 
 <h4 class="mb-3">Handled requests</h4>
+{% if pending_extensions %}
+<div class="d-flex align-items-center gap-2 mb-3">
+    <h4 class="mb-0">Extension requests</h4>
+    <span class="tag tag-yellow">{{ pending_extensions | length }}</span>
+</div>
+<div class="table-responsive mb-5">
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Book</th>
+                <th>Borrower</th>
+                <th>Extra Duration</th>
+                <th>Extra Cost</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ext in pending_extensions %}
+            <tr>
+                <td>{{ ext['book_title'] }}</td>
+                <td>@{{ ext['borrower_name'] }}</td>
+                <td>+{{ ext['extra_weeks'] }} week{% if ext['extra_weeks'] > 1 %}s{% endif %}</td>
+                <td>
+                    {% if ext['extra_price'] == 0 %}Free{% else %}Rp {{ '{:,}'.format(ext['extra_price']).replace(',', '.') }}{% endif %}
+                </td>
+                <td>
+                    <div class="d-flex gap-2">
+                        <form method="post"
+                              action="{{ url_for('incoming.approve_extension', extension_id=ext['id']) }}">
+                            <button class="btn btn-sm btn-success" type="submit">Approve</button>
+                        </form>
+                        <form method="post"
+                              action="{{ url_for('incoming.reject_extension', extension_id=ext['id']) }}">
+                            <button class="btn btn-sm btn-danger" type="submit">Reject</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
 {% if handled %}
 <div class="table-responsive">
     <table class="table table-striped align-middle">

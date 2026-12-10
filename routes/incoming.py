@@ -20,13 +20,28 @@ def list_requests():
         "ORDER BY transactions.created_at DESC",
         (session["user_id"],),
     ).fetchall()
+
+    pending_extensions = conn.execute(
+        "SELECT e.*, t.id AS transaction_id, t.duration_weeks, "
+        "b.title AS book_title, u.username AS borrower_name "
+        "FROM extensions e "
+        "JOIN transactions t ON e.transaction_id = t.id "
+        "JOIN books b ON t.book_id = b.id "
+        "JOIN users u ON t.borrower_id = u.id "
+        "WHERE t.owner_id = ? AND e.status = 'pending' "
+        "ORDER BY e.created_at DESC",
+        (session["user_id"],),
+    ).fetchall()
     conn.close()
 
-    # Pisahkan permintaan yang menunggu keputusan dari yang sudah diproses
     pending = [row for row in rows if row["status"] == "pending"]
     handled = [row for row in rows if row["status"] != "pending"]
-    return render_template("incoming/requests.html",
-                           pending=pending, handled=handled)
+    return render_template(
+        "incoming/requests.html",
+        pending=pending,
+        handled=handled,
+        pending_extensions=pending_extensions,
+    )
 
 
 def get_pending_request(conn, transaction_id):
@@ -147,4 +162,62 @@ def confirm_return(transaction_id):
     conn.commit()
     conn.close()
     flash("Book return confirmed! The book is available again.", "success")
+    return redirect(url_for("incoming.list_requests"))
+
+@incoming_bp.route("/extensions/<int:extension_id>/approve", methods=["POST"])
+@login_required
+def approve_extension(extension_id):
+    conn = get_db_connection()
+    ext = conn.execute(
+        "SELECT e.*, t.owner_id, t.id AS transaction_id "
+        "FROM extensions e "
+        "JOIN transactions t ON e.transaction_id = t.id "
+        "WHERE e.id = ? AND t.owner_id = ? AND e.status = 'pending'",
+        (extension_id, session["user_id"]),
+    ).fetchone()
+
+    if ext is None:
+        conn.close()
+        flash("Extension request not found or already handled.", "danger")
+        return redirect(url_for("incoming.list_requests"))
+
+    conn.execute(
+        "UPDATE extensions SET status = 'approved' WHERE id = ?",
+        (extension_id,),
+    )
+    conn.execute(
+        "UPDATE transactions "
+        "SET duration_weeks = duration_weeks + ?, total_price = total_price + ? "
+        "WHERE id = ?",
+        (ext["extra_weeks"], ext["extra_price"], ext["transaction_id"]),
+    )
+    conn.commit()
+    conn.close()
+    flash("Extension approved! Duration and total price updated.", "success")
+    return redirect(url_for("incoming.list_requests"))
+
+
+@incoming_bp.route("/extensions/<int:extension_id>/reject", methods=["POST"])
+@login_required
+def reject_extension(extension_id):
+    conn = get_db_connection()
+    ext = conn.execute(
+        "SELECT e.* FROM extensions e "
+        "JOIN transactions t ON e.transaction_id = t.id "
+        "WHERE e.id = ? AND t.owner_id = ? AND e.status = 'pending'",
+        (extension_id, session["user_id"]),
+    ).fetchone()
+
+    if ext is None:
+        conn.close()
+        flash("Extension request not found or already handled.", "danger")
+        return redirect(url_for("incoming.list_requests"))
+
+    conn.execute(
+        "UPDATE extensions SET status = 'rejected' WHERE id = ?",
+        (extension_id,),
+    )
+    conn.commit()
+    conn.close()
+    flash("Extension request rejected.", "info")
     return redirect(url_for("incoming.list_requests"))

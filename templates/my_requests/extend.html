@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Extend Loan - Bookspace{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Request Loan Extension</h2>
+    <a class="btn btn-outline-primary"
+       href="{{ url_for('my_requests.list_requests') }}">&larr; Back to My Requests</a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body p-4">
+                <h5 class="mb-3">{{ transaction['book_title'] }}</h5>
+                <dl class="row mb-4">
+                    <dt class="col-5 text-muted fw-normal">Owner</dt>
+                    <dd class="col-7">@{{ transaction['owner_name'] }}</dd>
+
+                    <dt class="col-5 text-muted fw-normal">Current Duration</dt>
+                    <dd class="col-7">{{ transaction['duration_weeks'] }} week{% if transaction['duration_weeks'] > 1 %}s{% endif %}</dd>
+
+                    <dt class="col-5 text-muted fw-normal">Rate / Week</dt>
+                    <dd class="col-7 mb-0">
+                        {% if transaction['price_per_week'] == 0 %}Free{% else %}Rp {{ '{:,}'.format(transaction['price_per_week']).replace(',', '.') }}{% endif %}
+                    </dd>
+                </dl>
+
+                <form method="post">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold" for="extra_weeks">Additional Weeks</label>
+                        <select class="form-select" id="extra_weeks" name="extra_weeks" required>
+                            {% for w in [1, 2, 3, 4] %}
+                            <option value="{{ w }}">
+                                +{{ w }} week{% if w > 1 %}s{% endif %} ({% if transaction['price_per_week'] == 0 %}Free{% else %}Rp {{ '{:,}'.format(w * transaction['price_per_week']).replace(',', '.') }}{% endif %})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button class="btn btn-primary w-100" type="submit">Submit Extension Request</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

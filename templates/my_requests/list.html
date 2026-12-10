@@ -1,6 +1,6 @@
 ﻿{% extends "base.html" %}
 
-{% block title %}My Requests - Bookspace{% endblock %}
+{% block title %}My Requests & History - Bookspace{% endblock %}
 
 {% block content %}
 {% set status_colors = {'pending': 'yellow', 'approved': 'green', 'rejected': 'pink',
@@ -8,11 +8,24 @@
                         'cancelled': 'pink'} %}
 
 <div class="page-header">
-    <h2>My Requests</h2>
+    <h2>My Requests & History</h2>
     <a class="btn btn-primary" href="{{ url_for('renter.catalog') }}">Browse Catalog</a>
 </div>
 
-{% if items %}
+<div class="d-flex gap-2 mb-4">
+    <a class="btn {{ 'btn-primary' if active_tab == 'active' else 'btn-outline-primary' }}"
+       href="{{ url_for('my_requests.list_requests') }}">
+        Active Requests ({{ active_items|length }})
+    </a>
+    <a class="btn {{ 'btn-primary' if active_tab == 'history' else 'btn-outline-primary' }}"
+       href="{{ url_for('my_requests.history') }}">
+        Transaction History ({{ history_items|length }})
+    </a>
+</div>
+
+{% set display_items = active_items if active_tab == 'active' else history_items %}
+
+{% if display_items %}
 <div class="table-responsive">
     <table class="table table-striped align-middle">
         <thead>
@@ -20,57 +33,82 @@
                 <th>Book</th>
                 <th>Owner</th>
                 <th>Duration</th>
-                <th>Total</th>
+                <th>Total & Payment</th>
                 <th>Status</th>
-                <th>Requested on</th>
+                <th>Date</th>
                 <th>Actions</th>
             </tr>
         </thead>
         <tbody>
-            {% for t in items %}
+            {% for t in display_items %}
             <tr>
                 <td>
                     <a href="{{ url_for('renter.book_detail', book_id=t['book_id']) }}">{{ t['book_title'] }}</a>
+                    {% if t['extension_status'] == 'pending' %}
+                    <div><span class="tag tag-yellow mt-1">Extension +{{ t['extension_weeks'] }}w pending</span></div>
+                    {% elif t['extension_status'] == 'approved' %}
+                    <div><span class="tag tag-green mt-1">Extended (+{{ t['extension_weeks'] }}w)</span></div>
+                    {% endif %}
                 </td>
-                <td>{{ t['owner_name'] }}</td>
+                <td>@{{ t['owner_name'] }}</td>
                 <td>{{ t['duration_weeks'] }} week{% if t['duration_weeks'] > 1 %}s{% endif %}</td>
                 <td>
-                    {% if t['total_price'] == 0 %}Free{% else %}Rp {{ '{:,}'.format(t['total_price']).replace(',', '.') }}{% endif %}
+                    {% if t['total_price'] == 0 %}
+                    <span class="tag tag-green">Free</span>
+                    {% else %}
+                    <div>Rp {{ '{:,}'.format(t['total_price']).replace(',', '.') }}</div>
+                    {% if t['payment_status'] == 'paid' %}
+                    <span class="tag tag-green">Paid ({{ t['payment_method'] }})</span>
+                    {% elif t['status'] in ['approved', 'ongoing'] %}
+                    <span class="tag tag-yellow">Unpaid</span>
+                    {% endif %}
+                    {% endif %}
                 </td>
                 <td><span class="tag tag-{{ status_colors[t['status']] }}">{{ t['status']|capitalize }}</span></td>
                 <td>{{ t['created_at'][:10] }}</td>
                 <td>
-    <div class="d-flex flex-wrap gap-1">
-        {# Tombol Cancel tetap ada untuk status pending & approved #}
-        {% if t['status'] in ['pending', 'approved'] %}
-        <form method="post"
-              action="{{ url_for('my_requests.cancel', transaction_id=t['id']) }}"
-              onsubmit="return confirm('Cancel this borrow request?');">
-            <button class="btn btn-sm btn-danger" type="submit">Cancel</button>
-        </form>
-        {% endif %}
+                    <div class="d-flex flex-wrap gap-1">
+                        {% if t['status'] in ['approved', 'ongoing'] and t['total_price'] > 0 and t['payment_status'] != 'paid' %}
+                        <a class="btn btn-sm btn-success"
+                           href="{{ url_for('my_requests.pay', transaction_id=t['id']) }}">Pay Now</a>
+                        {% endif %}
 
-        {# Tombol Chat terbuka untuk semua status selain rejected & cancelled #}
-        {% if t['status'] not in ['rejected', 'cancelled'] %}
-        <a class="btn btn-sm btn-outline-primary"
-           href="{{ url_for('chat.room', transaction_id=t['id']) }}">Chat</a>
-        {% endif %}
+                        {% if t['status'] == 'ongoing' and t['extension_status'] != 'pending' %}
+                        <a class="btn btn-sm btn-outline-primary"
+                           href="{{ url_for('my_requests.extend', transaction_id=t['id']) }}">Extend</a>
+                        {% endif %}
 
-        {# Tombol Bookmark muncul saat buku sedang dipinjam atau sudah selesai #}
-        {% if t['status'] in ['ongoing', 'completed'] %}
-        <form method="post"
-              action="{{ url_for('bookmarks.add_bookmark', book_id=t['book_id']) }}">
-            <button class="btn btn-sm btn-warning" type="submit">Bookmark</button>
-        </form>
-        {% endif %}
+                        {% if t['status'] in ['pending', 'approved'] %}
+                        <form method="post"
+                              action="{{ url_for('my_requests.cancel', transaction_id=t['id']) }}"
+                              onsubmit="return confirm('Cancel this borrow request?');">
+                            <button class="btn btn-sm btn-danger" type="submit">Cancel</button>
+                        </form>
+                        {% endif %}
 
-        {# Tombol Review Owner muncul setelah pengembalian selesai (completed) #}
-        {% if t['status'] == 'completed' %}
-        <a class="btn btn-sm btn-success"
-           href="{{ url_for('reviews.transaction_review', transaction_id=t['id']) }}">Review Owner</a>
-        {% endif %}
-    </div>
-</td>
+                        {% if t['status'] not in ['rejected', 'cancelled'] %}
+                        <a class="btn btn-sm btn-outline-primary"
+                           href="{{ url_for('chat.room', transaction_id=t['id']) }}">Chat</a>
+                        {% endif %}
+
+                        {% if t['status'] in ['ongoing', 'completed'] %}
+                        <form method="post"
+                              action="{{ url_for('bookmarks.add_bookmark', book_id=t['book_id']) }}">
+                            <button class="btn btn-sm btn-warning" type="submit">Bookmark</button>
+                        </form>
+                        {% endif %}
+
+                        {% if t['status'] == 'completed' %}
+                        <a class="btn btn-sm btn-success"
+                           href="{{ url_for('reviews.transaction_review', transaction_id=t['id']) }}">Review Owner</a>
+                        {% endif %}
+
+                        {% if active_tab == 'history' %}
+                        <a class="btn btn-sm btn-outline-primary"
+                           href="{{ url_for('renter.book_detail', book_id=t['book_id']) }}">Borrow Again</a>
+                        {% endif %}
+                    </div>
+                </td>
             </tr>
             {% endfor %}
         </tbody>
@@ -79,8 +117,10 @@
 {% else %}
 <div class="card">
     <div class="card-body p-4 text-center">
-        <h5>No requests yet</h5>
-        <p class="text-muted mb-3">Find a book you like and send your first borrow request.</p>
+        <h5>{{ 'No active requests' if active_tab == 'active' else 'No transaction history yet' }}</h5>
+        <p class="text-muted mb-3">
+            {{ 'Find a book you like and send your first borrow request.' if active_tab == 'active' else 'Completed, cancelled, and rejected requests will appear here.' }}
+        </p>
         <a class="btn btn-primary" href="{{ url_for('renter.catalog') }}">Browse Catalog</a>
     </div>
 </div>
