@@ -9,42 +9,69 @@
        href="{{ url_for('my_requests.list_requests') }}">&larr; Back to My Requests</a>
 </div>
 
-<div class="row justify-content-center">
-    <div class="col-md-6">
-        <div class="card">
-            <div class="card-body p-4">
-                <h5 class="mb-3">Payment Summary</h5>
-                <dl class="row mb-4">
-                    <dt class="col-5 text-muted fw-normal">Book</dt>
-                    <dd class="col-7 fw-bold">{{ transaction['book_title'] }}</dd>
+<div class="nb-receipt">
+    <!-- Bagian Atas Struk -->
+    <div class="nb-receipt-header">
+        <span class="nb-receipt-brand">BOOKSPACE RECEIPT</span>
+        <span class="nb-receipt-badge">TRX #{{ transaction['id'] or 'SIM' }}</span>
+    </div>
 
-                    <dt class="col-5 text-muted fw-normal">Owner</dt>
-                    <dd class="col-7">@{{ transaction['owner_name'] }}</dd>
+    <!-- Rincian Transaksi -->
+    <div class="nb-receipt-body">
+        <h5 class="mb-3 fw-bold">Payment Summary</h5>
 
-                    <dt class="col-5 text-muted fw-normal">Duration</dt>
-                    <dd class="col-7">{{ transaction['duration_weeks'] }} week{% if transaction['duration_weeks'] > 1 %}s{% endif %}</dd>
+        <div class="nb-receipt-row">
+            <span class="nb-receipt-label">BOOK</span>
+            <span class="nb-receipt-value">{{ transaction['book_title'] }}</span>
+        </div>
 
-                    <dt class="col-5 text-muted fw-normal">Total Amount</dt>
-                    <dd class="col-7 price fs-5 mb-0">
-                        Rp {{ '{:,}'.format(transaction['total_price']).replace(',', '.') }}
-                    </dd>
-                </dl>
+        <div class="nb-receipt-row">
+            <span class="nb-receipt-label">OWNER</span>
+            <span class="nb-receipt-value">@{{ transaction['owner_name'] }}</span>
+        </div>
 
-                <form method="post">
-                    <div class="mb-3">
-                        <label class="form-label fw-bold" for="method">Select Payment Method</label>
-                        <select class="form-select" id="method" name="method" required>
-                            {% for m in methods %}
-                            <option value="{{ m }}">{{ m }}</option>
-                            {% endfor %}
-                        </select>
-                        <div class="form-text">
-                            This is a simulated checkout for Bookspace rental confirmation.
-                        </div>
-                    </div>
-                    <button class="btn btn-success w-100" type="submit">Confirm Simulated Payment</button>
-                </form>
+        <div class="nb-receipt-row">
+            <span class="nb-receipt-label">DURATION</span>
+            <span class="nb-receipt-value">
+                {{ transaction['duration_weeks'] }} week{% if transaction['duration_weeks'] > 1 %}s{% endif %}
+            </span>
+        </div>
+
+        <div class="nb-receipt-total">
+            <span>TOTAL AMOUNT</span>
+            <span class="fw-bold fs-5">
+                Rp {{ '{:,}'.format(transaction['total_price']).replace(',', '.') }}
+            </span>
+        </div>
+    </div>
+
+    <!-- Garis Sobekan & Lekukan Tiket -->
+    <div class="nb-receipt-tear" aria-hidden="true">
+        <span class="nb-receipt-notch-left"></span>
+        <span class="nb-receipt-notch-right"></span>
+    </div>
+
+    <!-- Bagian Bawah Struk: Pilihan Pembayaran & Barcode -->
+    <div class="nb-receipt-footer">
+        <form method="post">
+            <div class="mb-3">
+                <label class="form-label fw-bold" for="method">Select Payment Method</label>
+                <select class="form-select" id="method" name="method" required>
+                    {% for m in methods %}
+                    <option value="{{ m }}">{{ m }}</option>
+                    {% endfor %}
+                </select>
+                <div class="form-text mt-2">
+                    This is a simulated checkout for Bookspace rental confirmation.
+                </div>
             </div>
+            <button class="btn btn-success w-100" type="submit">Confirm Simulated Payment</button>
+        </form>
+
+        <div class="nb-receipt-barcode" aria-hidden="true"></div>
+        <div class="text-center mt-2"
+             style="font-family: 'Space Mono', monospace; font-size: 0.72rem; color: var(--muted);">
+            BOOKSPACE &bull; PEER-TO-PEER BOOK RENTAL
         </div>
     </div>
 </div>

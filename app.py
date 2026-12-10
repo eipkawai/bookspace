@@ -2,7 +2,7 @@ import os
 
 from flask import Flask, render_template, session
 
-from database.db import get_db_connection, init_db
+from database.db import get_db_connection, init_db, ensure_message_read_column
 from routes.auth import auth_bp
 from routes.borrow import borrow_bp
 from routes.incoming import incoming_bp
@@ -77,3 +77,39 @@ def home():
 if __name__ == "__main__":
     init_db()  # membuat database lokal jika belum ada
     app.run(debug=True)
+
+# Panggil sekali saat aplikasi dijalankan agar kolom is_read tersedia
+ensure_message_read_column()
+
+
+@app.context_processor
+def inject_nav_notifications():
+    user_id = session.get("user_id")
+    if not user_id:
+        return {"incoming_request_count": 0, "unread_message_count": 0}
+
+    conn = get_db_connection()
+    try:
+        incoming = conn.execute(
+            """SELECT COUNT(*) AS total
+               FROM transactions
+               WHERE owner_id = ? AND status = 'pending'""",
+            (user_id,),
+        ).fetchone()
+
+        unread = conn.execute(
+            """SELECT COUNT(*) AS total
+               FROM messages m
+               JOIN transactions t ON t.id = m.transaction_id
+               WHERE (t.borrower_id = ? OR t.owner_id = ?)
+                 AND m.sender_id != ?
+                 AND m.is_read = 0""",
+            (user_id, user_id, user_id),
+        ).fetchone()
+
+        return {
+            "incoming_request_count": incoming["total"] if incoming else 0,
+            "unread_message_count": unread["total"] if unread else 0,
+        }
+    finally:
+        conn.close()

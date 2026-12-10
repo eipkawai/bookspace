@@ -27,7 +27,7 @@
                     </div>
                     <div>
                         <h5 class="mb-0">{{ t['book_title'] }}</h5>
-                        <div class="text-muted small">Requested by {{ t['borrower_name'] }}</div>
+                        <div class="text-muted small">Requested by @{{ t['borrower_name'] }}</div>
                     </div>
                 </div>
                 <dl class="row mb-0 small">
@@ -35,7 +35,11 @@
                     <dd class="col-7 mb-1">{{ t['duration_weeks'] }} week{% if t['duration_weeks'] > 1 %}s{% endif %}</dd>
                     <dt class="col-5 text-muted fw-normal">Total</dt>
                     <dd class="col-7 mb-1 price">
-                        {% if t['total_price'] == 0 %}Free{% else %}Rp {{ '{:,}'.format(t['total_price']).replace(',', '.') }}{% endif %}
+                        {% if t['total_price'] == 0 %}
+                            <span class="tag tag-green">Free</span>
+                        {% else %}
+                            Rp {{ '{:,}'.format(t['total_price']).replace(',', '.') }}
+                        {% endif %}
                     </dd>
                     <dt class="col-5 text-muted fw-normal">Requested on</dt>
                     <dd class="col-7 mb-0">{{ t['created_at'][:10] }}</dd>
@@ -65,7 +69,6 @@
 </div>
 {% endif %}
 
-<h4 class="mb-3">Handled requests</h4>
 {% if pending_extensions %}
 <div class="d-flex align-items-center gap-2 mb-3">
     <h4 class="mb-0">Extension requests</h4>
@@ -89,7 +92,11 @@
                 <td>@{{ ext['borrower_name'] }}</td>
                 <td>+{{ ext['extra_weeks'] }} week{% if ext['extra_weeks'] > 1 %}s{% endif %}</td>
                 <td>
-                    {% if ext['extra_price'] == 0 %}Free{% else %}Rp {{ '{:,}'.format(ext['extra_price']).replace(',', '.') }}{% endif %}
+                    {% if ext['extra_price'] == 0 %}
+                        <span class="tag tag-green">Free</span>
+                    {% else %}
+                        Rp {{ '{:,}'.format(ext['extra_price']).replace(',', '.') }}
+                    {% endif %}
                 </td>
                 <td>
                     <div class="d-flex gap-2">
@@ -109,6 +116,8 @@
     </table>
 </div>
 {% endif %}
+
+<h4 class="mb-3">Handled requests</h4>
 {% if handled %}
 <div class="table-responsive">
     <table class="table table-striped align-middle">
@@ -117,7 +126,7 @@
                 <th>Book</th>
                 <th>Borrower</th>
                 <th>Duration</th>
-                <th>Total</th>
+                <th>Total &amp; Payment</th>
                 <th>Status</th>
                 <th>Date</th>
                 <th>Actions</th>
@@ -127,18 +136,38 @@
             {% for t in handled %}
             <tr>
                 <td>{{ t['book_title'] }}</td>
-                <td>{{ t['borrower_name'] }}</td>
+                <td>@{{ t['borrower_name'] }}</td>
                 <td>{{ t['duration_weeks'] }} week{% if t['duration_weeks'] > 1 %}s{% endif %}</td>
-                <td>{% if t['total_price'] == 0 %}Free{% else %}Rp {{ '{:,}'.format(t['total_price']).replace(',', '.') }}{% endif %}</td>
+                <td>
+                    {% if t['total_price'] == 0 %}
+                        <span class="tag tag-green">Free</span>
+                    {% else %}
+                        <div class="d-flex flex-wrap align-items-center gap-1">
+                            <span class="fw-bold">Rp {{ '{:,}'.format(t['total_price']).replace(',', '.') }}</span>
+                            {% if t['id'] in paid_ids %}
+                                <span class="tag tag-green">Paid</span>
+                            {% else %}
+                                <span class="tag tag-pink">Unpaid</span>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </td>
                 <td><span class="tag tag-{{ status_colors[t['status']] }}">{{ t['status']|capitalize }}</span></td>
                 <td>{{ t['created_at'][:10] }}</td>
                 <td>
                     <div class="d-flex flex-wrap gap-1">
                         {% if t['status'] == 'approved' %}
-                        <form method="post" action="{{ url_for('incoming.confirm_handover', transaction_id=t['id']) }}"
-                              onsubmit="return confirm('Confirm that the book has been handed over to the borrower?');">
-                            <button class="btn btn-sm btn-primary" type="submit">Confirm Handover</button>
-                        </form>
+                            {% if t['id'] in paid_ids %}
+                            <form method="post" action="{{ url_for('incoming.confirm_handover', transaction_id=t['id']) }}"
+                                  onsubmit="return confirm('Confirm that the book has been handed over to the borrower?');">
+                                <button class="btn btn-sm btn-primary" type="submit">Confirm Handover</button>
+                            </form>
+                            {% else %}
+                            <button class="btn btn-sm btn-outline-secondary" type="button" disabled
+                                    title="Borrower must complete payment before handover">
+                                Awaiting Payment
+                            </button>
+                            {% endif %}
                         {% elif t['status'] == 'ongoing' %}
                         <form method="post" action="{{ url_for('incoming.confirm_return', transaction_id=t['id']) }}"
                               onsubmit="return confirm('Confirm that the book has been returned?');">

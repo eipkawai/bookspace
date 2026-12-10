@@ -339,7 +339,7 @@
     {% if latest_books %}
     <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
         {% for book in latest_books %}
-        <div class="col stamp-item" style="animation-delay: {{ loop.index0 * 0.04 }}s;">
+        <div class="col stamp-item">
             <div class="nb-box nb-card-hover book-card-3d h-100 p-3 d-flex flex-column justify-content-between">
                 <div>
                     <div class="book-cover-wrap tilt-surface cover-{{ palette[book['id'] % 4] }} mb-3">
@@ -394,21 +394,29 @@
 
 {% else %}
 <!-- =====================================================================
-     TAMPILAN 2: HOME & CATALOG (KHUSUS SESUDAH LOGIN — SAMA SEPERTI SEMULA)
+     TAMPILAN 2: HOME & CATALOG (KHUSUS SESUDAH LOGIN)
      ===================================================================== -->
 
 <div class="nb-box p-4 p-md-5 mb-5" style="background: #FFFDF9;">
     <div class="row g-4 align-items-center">
-        <div class="col-lg-7 d-flex flex-column gap-3">
-            <div><span class="nb-tag" style="background: var(--yellow);">Hey there, @{{ session['username'] }}!</span></div>
-            <h1 class="display-5 fw-bold mb-0 lh-sm">
-                Every book deserves <span class="hero-highlight">another reader.</span>
+        <div class="col-lg-7">
+            <div class="mb-3">
+                <span class="hero-stamp-pill">
+                    <span>Hey there, @{{ session['username'] }}!</span>
+                </span>
+            </div>
+
+            <h1 class="font-display fw-bold display-4 lh-1 mb-3">
+                Every book deserves<br>
+                <span class="marker-highlight">another reader.</span>
             </h1>
-            <p class="text-muted mb-1">
+
+            <p class="fs-5 text-muted mb-4 lh-base" style="max-width: 560px;">
                 Whether you're here to find your next favorite read or share a book you've loved, you're in the right place. Let's make reading a little more connected.
             </p>
+
             <form method="get" action="{{ url_for('renter.catalog') }}"
-                  class="d-flex flex-wrap align-items-end gap-2 pt-1">
+                  class="d-flex flex-wrap align-items-end gap-2">
                 <div class="flex-grow-1">
                     <label class="form-label" for="q">Quick Book Search</label>
                     <input class="form-control" type="search" id="q" name="q"
@@ -459,7 +467,10 @@
 </div>
 
 <div class="page-header">
-    <h2>Fresh from the bookshelf ✨</h2>
+    <div>
+        <span class="nb-tag tag-green mb-2">● Live Community Catalog</span>
+        <h2>Fresh from the bookshelf ✨</h2>
+    </div>
     <a class="nb-btn nb-btn-sm" style="background: var(--yellow);" href="{{ url_for('renter.catalog') }}">
         <span>Explore all</span>
         <span>&rarr;</span>

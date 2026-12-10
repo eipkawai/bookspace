@@ -9,7 +9,7 @@
     <a class="nb-btn nb-btn-sm bg-white" href="{{ url_for('renter.catalog') }}">&larr; Back to Catalog</a>
 </div>
 
-<div class="row g-4 align-items-stretch">
+<div class="row g-4 align-items-stretch mb-5">
     <!-- Kolom Kiri: Cover Buku & Harga Sewa -->
     <div class="col-md-5 col-lg-4">
         <div class="nb-box p-4 h-100 d-flex flex-column gap-3">
@@ -89,7 +89,11 @@
                     <div class="p-3 rounded-3 h-100" style="background: var(--bg-paper); border: 2px solid var(--ink);">
                         <div class="font-mono-nb text-uppercase text-muted fw-bold" style="font-size: 0.7rem;">Shared by</div>
                         <div class="fw-bold mt-1">
-                            @{{ book['owner_name'] }}{% if book['owner_city'] %} &bull; <span class="text-muted">{{ book['owner_city'] }}</span>{% endif %}
+                            <a class="nb-reader-link"
+                               href="{{ url_for('renter.reader_profile', username=book['owner_name']) }}">
+                                @{{ book['owner_name'] }}
+                            </a>
+                            {% if book['owner_city'] %} &bull; <span class="text-muted">{{ book['owner_city'] }}</span>{% endif %}
                         </div>
                     </div>
                 </div>
@@ -136,4 +140,68 @@
         </div>
     </div>
 </div>
+
+<!-- Kartu Jejak Pembaca Komunitas (Library Stamp Card) -->
+<section class="nb-library-card">
+    <div class="nb-library-card-head">
+        <div class="d-flex align-items-center gap-2">
+            <span class="font-mono-nb fw-bold">LIBRARY BORROWER CARD</span>
+            <span class="nb-tag tag-white">#BK-{{ '%03d' % book['id'] }}</span>
+        </div>
+        <span class="nb-tag tag-green">
+            {{ reader_stamps|length }} Reader{% if reader_stamps|length != 1 %}s{% endif %} Stamped
+        </span>
+    </div>
+
+    <div class="nb-library-card-sub">
+        BOOKSPACE COMMUNITY ARCHIVE &bull; EVERY BORROW LEAVES A STAMP ON THIS COPY'S JOURNEY
+    </div>
+
+    {% if reader_stamps %}
+        {% for s in reader_stamps %}
+        <div class="nb-stamp-row">
+            <div class="flex-grow-1">
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <span class="font-mono-nb fw-bold text-muted">#{{ '%02d' % s['stamp_no'] }}</span>
+                    <a class="nb-reader-link"
+                       href="{{ url_for('renter.reader_profile', username=s['borrower_name']) }}">
+                        @{{ s['borrower_name'] }}
+                    </a>
+                    {% if s['borrower_city'] %}
+                    <span class="small text-muted">({{ s['borrower_city'] }})</span>
+                    {% endif %}
+                    <span class="font-mono-nb small text-muted">
+                        &bull; {{ s['duration_weeks'] }} week{% if s['duration_weeks'] > 1 %}s{% endif %}
+                    </span>
+                </div>
+
+                {% if s['note'] %}
+                <div class="nb-margin-note">
+                    “{{ s['note'] }}”
+                    {% if s['rating'] %}
+                    <span class="font-mono-nb small fw-bold ms-2">({{ s['rating'] }}/5 ★)</span>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="d-flex align-items-center gap-2">
+                <span class="font-mono-nb small text-muted">{{ s['date'] }}</span>
+                {% if s['status'] == 'ongoing' %}
+                    <span class="nb-stamp-seal" style="background: var(--blue);">READING NOW</span>
+                {% else %}
+                    <span class="nb-stamp-seal" style="background: var(--mint);">FINISHED</span>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="p-4 text-center">
+            <div class="font-mono-nb fw-bold mb-1">BLANK LIBRARY CARD</div>
+            <p class="text-muted small mb-0">
+                No stamps on this copy yet—be the first reader in the community to borrow it and leave your mark!
+            </p>
+        </div>
+    {% endif %}
+</section>
 {% endblock %}

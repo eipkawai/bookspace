@@ -74,6 +74,23 @@ def room(transaction_id):
         conn.close()
         return redirect(url_for("chat.room", transaction_id=transaction_id))
 
+    conn.execute(
+        """UPDATE messages
+           SET is_read = 1
+           WHERE transaction_id = ? AND sender_id != ? AND is_read = 0""",
+        (transaction_id, session["user_id"]),
+    )
+    conn.commit()
+
+    messages = conn.execute(
+        """SELECT m.*, u.username AS sender_name
+           FROM messages m
+           JOIN users u ON u.id = m.sender_id
+           WHERE m.transaction_id = ?
+           ORDER BY m.created_at, m.id""",
+        (transaction_id,),
+    ).fetchall()
+
     messages = conn.execute(
         """SELECT m.*, u.username AS sender_name
            FROM messages m
